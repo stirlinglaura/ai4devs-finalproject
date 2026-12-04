@@ -1,0 +1,1312 @@
+openapi: 3.0.3
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+#  Contrato HTTP de RaízA3.
+#
+#  📘 ¿Por qué este archivo si springdoc ya publica /v3/api-docs?
+#     Porque los dos sirven para cosas distintas. /v3/api-docs describe lo que el código HACE
+#     hoy: se genera al arrancar y nunca puede estar desactualizado, pero tampoco puede
+#     existir antes que el código. Este archivo describe lo que la API DEBE hacer: es el
+#     contrato acordado en docs/entrega-1/4-especificacion-de-la-api.md, y sirve para
+#     escribirlo antes de implementarlo y para detectar cuándo el código se apartó.
+#
+#     Cuando los dos difieren, hay que decidir cuál tiene razón — no sincronizarlos a ciegas.
+#     Ver openspec/README.md para cómo compararlos.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+
+info:
+  title: RaízA3 API
+  version: 0.1.0
+  description: |
+    API para gestionar informes A3 Lean con revisión de un coach de IA.
+
+    Dos tipos de A3 conviven en el mismo agregado (ADR-011): `MEJORA` y `NO_CONFORMIDAD`.
+    El coach **solo sugiere** (ADR-004): ningún endpoint del módulo coach modifica el A3.
+
+    Convenciones transversales:
+    - Autenticación `Bearer <JWT>` en todo salvo `POST /api/auth/login` y `POST /api/auth/registro`.
+    - Errores en Problem Details (RFC 9457), `application/problem+json`, sin stack traces.
+    - Las modificaciones de un A3 envían la `version` leída. Si otra persona lo modificó antes,
+      se responde `409 Conflict` (bloqueo optimista).
+    - Las rutas `PUT` sobre partes del A3 **reemplazan esa parte completa**: el frontend manda
+      la sección entera y el agregado la valida como un todo.
+  license:
+    name: Uso académico — AI4Devs
+
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo local (perfil demo)
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Autenticación
+    description: Registro e inicio de sesión.
+  - name: Equipos
+    description: Equipos, miembros e invitaciones.
+  - name: Informes
+    description: El agregado InformeA3 y sus transiciones PDCA.
+  - name: Catálogos
+    description: Rubros y plantillas (datos, no código — ADR-010).
+  - name: Coach
+    description: Revisión con IA. Solo sugiere.
+  - name: Conocimiento
+    description: A3 similares (P3, entrega 3).
+
+paths:
+
+  # ── Autenticación ───────────────────────────────────────────────────────────────────────
+
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión y obtener el JWT
+      operationId: iniciarSesion
+      tags: [Autenticación]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+            examples:
+              demo:
+                value:
+                  email: ana@raiza3.demo
+                  password: raiza3demo
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401':
+          description: Credenciales inválidas
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  /api/auth/registro:
+    post:
+      summary: Registrar una persona usuaria
+      operationId: registrarUsuario
+      tags: [Autenticación]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, email, password]
+              properties:
+                nombre: { type: string, maxLength: 120 }
+                email: { type: string, format: email }
+                password: { type: string, format: password, minLength: 8 }
+      responses:
+        '201':
+          description: Usuario registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '409':
+          description: Ya existe una cuenta con ese email
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  # ── Equipos ─────────────────────────────────────────────────────────────────────────────
+
+  /api/equipos:
+    get:
+      summary: Equipos del usuario autenticado
+      operationId: listarEquipos
+      tags: [Equipos]
+      responses:
+        '200':
+          description: Lista de equipos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Equipo' }
+    post:
+      summary: Crear un equipo con su rubro
+      description: Quien lo crea queda como propietario. El rubro del equipo se hereda a sus A3.
+      operationId: crearEquipo
+      tags: [Equipos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, rubro]
+              properties:
+                nombre: { type: string, minLength: 3, maxLength: 120 }
+                rubro: { $ref: '#/components/schemas/Rubro' }
+            examples:
+              agro:
+                value: { nombre: Planta de envasado, rubro: INDUSTRIA_AGRO }
+      responses:
+        '201':
+          description: Equipo creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Equipo' }
+        '400': { $ref: '#/components/responses/Problema' }
+
+  /api/equipos/{equipoId}/miembros:
+    get:
+      summary: Miembros del equipo con su rol
+      operationId: listarMiembros
+      tags: [Equipos]
+      parameters:
+        - $ref: '#/components/parameters/EquipoId'
+      responses:
+        '200':
+          description: Lista de miembros
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Miembro' }
+        '403': { $ref: '#/components/responses/NoEsMiembro' }
+
+  /api/equipos/{equipoId}/invitaciones:
+    post:
+      summary: Generar un código de invitación
+      description: Devuelve el código en claro una sola vez. Solo el propietario puede invitar.
+      operationId: generarInvitacion
+      tags: [Equipos]
+      parameters:
+        - $ref: '#/components/parameters/EquipoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rol]
+              properties:
+                rol: { $ref: '#/components/schemas/RolEquipo' }
+                email:
+                  type: string
+                  format: email
+                  description: Opcional. Si se envía, la invitación queda atada a ese email.
+      responses:
+        '201':
+          description: Invitación generada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invitacion' }
+        '403':
+          description: Solo el propietario del equipo puede invitar
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  /api/invitaciones/{codigo}/aceptar:
+    post:
+      summary: Unirse a un equipo con un código
+      description: El código es de un solo uso y vence. Al aceptarlo se crea la membresía con el rol de la invitación.
+      operationId: aceptarInvitacion
+      tags: [Equipos]
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Incorporado al equipo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Equipo' }
+        '404':
+          description: Código inexistente, vencido o ya usado
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '409':
+          description: Ya es miembro del equipo, o el código es de otro email
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  # ── Catálogos ───────────────────────────────────────────────────────────────────────────
+
+  /api/rubros:
+    get:
+      summary: Presets de rubro
+      description: |
+        Cada rubro trae sus categorías de Ishikawa, plantillas sugeridas y el contexto que
+        usa el coach. Son archivos `.yml` en `resources/rubros/`: agregar un rubro no
+        requiere programar (ADR-010).
+      operationId: listarRubros
+      tags: [Catálogos]
+      responses:
+        '200':
+          description: Lista de rubros
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PresetRubro' }
+
+  /api/plantillas:
+    get:
+      summary: Plantillas de ejemplo
+      description: Si se indica un rubro, las de ese rubro van primero.
+      operationId: listarPlantillas
+      tags: [Catálogos]
+      parameters:
+        - name: rubro
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Rubro' }
+      responses:
+        '200':
+          description: Lista de plantillas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Plantilla' }
+
+  # ── Informes: colección del equipo ──────────────────────────────────────────────────────
+
+  /api/equipos/{equipoId}/informes:
+    get:
+      summary: Listar los A3 del equipo
+      operationId: listarInformes
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/EquipoId'
+        - name: estado
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/EstadoA3' }
+        - name: tipo
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/TipoA3' }
+      responses:
+        '200':
+          description: Lista de A3
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InformeResumen' }
+        '403': { $ref: '#/components/responses/NoEsMiembro' }
+
+    post:
+      summary: Crear un A3
+      description: >
+        Crea un A3 en estado BORRADOR en el equipo indicado. El A3 toma el
+        rubro del equipo. Si se envía plantillaId, se inicializa con el
+        contenido de esa plantilla. Si el tipo es NO_CONFORMIDAD, se deben
+        enviar el origen, la norma y el requisito. El usuario autenticado
+        queda como autor.
+      operationId: crearInforme
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/EquipoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearInformeRequest'
+            examples:
+              mejoraDesdePlantilla:
+                value:
+                  titulo: Scrap elevado en la línea de envasado
+                  tipo: MEJORA
+                  plantillaId: scrap-envasado
+              noConformidad:
+                value:
+                  titulo: Equipos de medición sin calibración vigente
+                  tipo: NO_CONFORMIDAD
+                  noConformidad:
+                    origen: AUDITORIA_INTERNA
+                    norma: ISO 9001
+                    requisito: 7.1.5
+      responses:
+        '201':
+          description: A3 creado
+          headers:
+            Location:
+              schema: { type: string }
+              description: URL del A3 creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeResumen'
+        '400':
+          $ref: '#/components/responses/Problema'
+        '403':
+          description: El usuario no es miembro del equipo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '404':
+          description: Equipo o plantilla inexistente
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  # ── Informes: un A3 ─────────────────────────────────────────────────────────────────────
+
+  /api/informes/{id}:
+    get:
+      summary: Obtener un A3 completo
+      operationId: obtenerInforme
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      responses:
+        '200':
+          description: El A3 completo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Informe' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+    patch:
+      summary: Actualizar las secciones de texto
+      description: Guardado automático de antecedentes, situación actual, objetivo y conclusión.
+      operationId: actualizarSecciones
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                antecedentes: { type: string, maxLength: 4000 }
+                situacionActual: { type: string, maxLength: 4000 }
+                objetivo: { type: string, maxLength: 4000 }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/historial:
+    get:
+      summary: Historial de cambios de estado
+      description: Quién movió el A3, cuándo y de qué estado a cuál.
+      operationId: historialInforme
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      responses:
+        '200':
+          description: Historial en orden cronológico
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CambioEstado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  /api/informes/{id}/metricas:
+    put:
+      summary: Reemplazar las métricas
+      operationId: reemplazarMetricas
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaMetricas' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/cadenas-porques:
+    put:
+      summary: Reemplazar las cadenas de porqués
+      description: No se exigen cinco porqués; se exige que la cadena no salte niveles sin evidencia.
+      operationId: reemplazarCadenasPorques
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaCadenasPorques' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/causas-ishikawa:
+    put:
+      summary: Reemplazar las causas de Ishikawa
+      description: Las categorías válidas salen del preset del rubro del equipo.
+      operationId: reemplazarCausasIshikawa
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaCausasIshikawa' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/causas-raiz:
+    put:
+      summary: Marcar qué porqués o causas son raíz
+      operationId: marcarCausasRaiz
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaCausasRaiz' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/contramedidas:
+    put:
+      summary: Reemplazar contramedidas, sus vínculos y el plan
+      description: |
+        Regla no negociable: **ninguna contramedida huérfana**. Toda contramedida debe atacar
+        al menos una causa raíz, y toda acción del plan necesita responsable y fecha.
+      operationId: reemplazarContramedidas
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaContramedidas' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/acciones/{accionId}:
+    patch:
+      summary: Cambiar el estado de una acción del plan
+      operationId: cambiarEstadoAccion
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+        - name: accionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado, version]
+              properties:
+                estado: { $ref: '#/components/schemas/EstadoAccion' }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /api/informes/{id}/facilitador:
+    put:
+      summary: Asignar facilitador
+      description: |
+        Regla no negociable: **nadie facilita su propio A3**. El facilitador debe ser miembro
+        del equipo y distinto del autor.
+      operationId: asignarFacilitador
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [facilitadorId, version]
+              properties:
+                facilitadorId: { type: string, format: uuid }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422':
+          description: El facilitador es el autor, o no es miembro del equipo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemaReglaA3' }
+
+  /api/informes/{id}/no-conformidad:
+    put:
+      summary: Actualizar los datos ISO de la No conformidad
+      description: Solo en A3 de tipo NO_CONFORMIDAD. La corrección inmediata es obligatoria para pasar a ANALISIS.
+      operationId: actualizarNoConformidad
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DatosNoConformidad'
+                - type: object
+                  required: [version]
+                  properties:
+                    version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422':
+          description: El A3 es de tipo MEJORA
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemaReglaA3' }
+
+  /api/informes/{id}/verificacion-eficacia:
+    put:
+      summary: Registrar la verificación de eficacia
+      description: |
+        Solo en No conformidad y en estado SEGUIMIENTO. Sin esto, el A3 **no se puede cerrar**.
+      operationId: registrarVerificacionEficacia
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VerificacionEficacia'
+                - type: object
+                  required: [version]
+                  properties:
+                    version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/cierre:
+    put:
+      summary: Registrar la decisión de cierre y la conclusión
+      description: Estandarizar o iterar, con la conclusión del aprendizaje. Se completa antes de la transición a CERRADO.
+      operationId: decidirCierre
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, version]
+              properties:
+                decision: { $ref: '#/components/schemas/DecisionCierre' }
+                conclusion: { type: string, maxLength: 4000 }
+                version: { $ref: '#/components/schemas/Version' }
+      responses:
+        '200': { $ref: '#/components/responses/InformeActualizado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/ReglaA3' }
+
+  /api/informes/{id}/transiciones:
+    post:
+      summary: Avanzar el A3 al siguiente estado PDCA
+      description: >
+        Intenta pasar el A3 al estado destino. El dominio valida todas las
+        condiciones de la transición y, si alguna no se cumple, responde 422
+        con la lista completa de faltantes. El paso a CERRADO solo lo puede
+        hacer el facilitador, que nunca es el autor. En un A3 de No
+        conformidad se exige además la corrección inmediata para pasar a
+        ANALISIS y la verificación de eficacia para pasar a CERRADO.
+      operationId: avanzarEstado
+      tags: [Informes]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransicionRequest'
+            examples:
+              aImplementacion:
+                value:
+                  destino: IMPLEMENTACION
+                  version: 7
+      responses:
+        '200':
+          description: Transición realizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformeResumen'
+        '403':
+          description: El usuario no es miembro del equipo, o intenta cerrar sin ser el facilitador
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '409':
+          description: El A3 fue modificado por otra persona (versión desactualizada)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '422':
+          description: No se cumplen las condiciones del método para avanzar
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemaReglaA3' }
+
+  # ── Coach ───────────────────────────────────────────────────────────────────────────────
+
+  /api/informes/{id}/secciones/{seccion}/revisiones:
+    post:
+      summary: Pedir una revisión al coach de IA
+      description: >
+        Revisa el contenido actual de la sección y devuelve observaciones.
+        Si el contenido no cambió desde la última revisión, devuelve esa
+        revisión (desdeCache = true) sin volver a llamar al modelo.
+        El coach nunca modifica el A3.
+      operationId: revisarSeccion
+      tags: [Coach]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+        - name: seccion
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [SITUACION_ACTUAL, OBJETIVO, CAUSA_RAIZ]
+      responses:
+        '201':
+          description: Revisión realizada (o recuperada de la caché)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+              examples:
+                sinMetrica:
+                  value:
+                    revisionId: 0b7e2c1a-4f1d-4c55-9a3e-2d8f6b1c9e01
+                    seccion: SITUACION_ACTUAL
+                    desdeCache: false
+                    versionPrompt: situacion-actual.v1
+                    observaciones:
+                      - id: 9a1f3e22-6b7c-4d1e-8f20-5c3b7a9d0e11
+                        tipo: SIN_METRICA
+                        severidad: ALTA
+                        mensaje: La situación actual no tiene ningún dato medible.
+                        pregunta: ¿Cuánto tarda hoy, en promedio, la primera revisión de un PR?
+                        estado: PENDIENTE
+        '403':
+          description: El usuario no es miembro del equipo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '422':
+          description: La sección está vacía y no hay nada que revisar
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '429':
+          description: Se superó el límite de revisiones por minuto o el presupuesto mensual
+          headers:
+            Retry-After:
+              schema: { type: integer }
+              description: Segundos hasta poder reintentar
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '502':
+          description: El proveedor de IA no respondió o devolvió una respuesta inválida dos veces
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+  /api/observaciones/{observacionId}:
+    patch:
+      summary: Aceptar o descartar una observación
+      description: |
+        El coach solo sugiere (ADR-004): cada observación se acepta o se descarta, y la
+        decisión queda registrada. Aceptarla **no** modifica el A3 por sí sola.
+      operationId: resolverObservacion
+      tags: [Coach]
+      parameters:
+        - name: observacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado:
+                  type: string
+                  enum: [ACEPTADA, DESCARTADA]
+      responses:
+        '200':
+          description: Observación resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Observacion' }
+        '403':
+          description: El usuario no es miembro del equipo dueño del A3
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+  # ── Conocimiento (P3) ───────────────────────────────────────────────────────────────────
+
+  /api/informes/{id}/similares:
+    get:
+      summary: A3 similares del mismo equipo
+      description: |
+        P3 — entrega 3. La búsqueda **siempre** filtra por `equipo_id` en SQL: un A3 de otro
+        equipo nunca puede aparecer como similar.
+      operationId: informesSimilares
+      tags: [Conocimiento]
+      parameters:
+        - $ref: '#/components/parameters/InformeId'
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 10, default: 3 }
+      responses:
+        '200':
+          description: A3 similares, del más parecido al menos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InformeSimilar' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    EquipoId:
+      name: equipoId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    InformeId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  responses:
+    Problema:
+      description: Error de validación de la solicitud
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+    NoEncontrado:
+      description: No existe, o el usuario no tiene acceso (se responde 404 para no revelar su existencia)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+    NoEsMiembro:
+      description: El usuario no es miembro del equipo
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+    Conflicto:
+      description: El A3 fue modificado por otra persona (versión desactualizada)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+    ReglaA3:
+      description: No se cumplen las condiciones del método
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemaReglaA3' }
+
+    InformeActualizado:
+      description: El A3 completo, ya actualizado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Informe' }
+
+  schemas:
+
+    # ── Enumeraciones del método ────────────────────────────────────────────────────────
+
+    EstadoA3:
+      type: string
+      enum: [BORRADOR, ANALISIS, IMPLEMENTACION, SEGUIMIENTO, CERRADO]
+
+    TipoA3:
+      type: string
+      enum: [MEJORA, NO_CONFORMIDAD]
+
+    Rubro:
+      type: string
+      enum: [SOFTWARE, INDUSTRIA_AGRO, GESTION_SERVICIOS]
+
+    RolEquipo:
+      type: string
+      enum: [PROPIETARIO, FACILITADOR, MIEMBRO, OBSERVADOR]
+
+    EstadoAccion:
+      type: string
+      enum: [PENDIENTE, EN_CURSO, HECHA, CANCELADA]
+
+    DecisionCierre:
+      type: string
+      enum: [ESTANDARIZAR, ITERAR]
+
+    SentidoMetrica:
+      type: string
+      description: Si mejorar significa que el número baje (scrap) o que suba (cumplimiento).
+      enum: [MENOR_ES_MEJOR, MAYOR_ES_MEJOR]
+
+    Version:
+      type: integer
+      format: int64
+      description: Versión del A3 que el cliente tiene (bloqueo optimista).
+
+    # ── Identidad ───────────────────────────────────────────────────────────────────────
+
+    Sesion:
+      type: object
+      required: [token, usuario]
+      properties:
+        token: { type: string, description: JWT para el header Authorization }
+        usuario: { $ref: '#/components/schemas/Usuario' }
+
+    Usuario:
+      type: object
+      required: [id, nombre, email]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        email: { type: string, format: email }
+
+    Equipo:
+      type: object
+      required: [id, nombre, rubro, rol]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        rubro: { $ref: '#/components/schemas/Rubro' }
+        rol:
+          allOf: [{ $ref: '#/components/schemas/RolEquipo' }]
+          description: El rol del usuario autenticado en este equipo.
+
+    Miembro:
+      type: object
+      required: [usuarioId, nombre, email, rol]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string }
+        email: { type: string, format: email }
+        rol: { $ref: '#/components/schemas/RolEquipo' }
+
+    Invitacion:
+      type: object
+      required: [id, codigo, rol, venceEn]
+      properties:
+        id: { type: string, format: uuid }
+        codigo:
+          type: string
+          description: El código en claro. Se devuelve UNA sola vez; el servidor solo guarda su hash.
+        rol: { $ref: '#/components/schemas/RolEquipo' }
+        email: { type: string, format: email, nullable: true }
+        venceEn: { type: string, format: date-time }
+
+    # ── Catálogos ───────────────────────────────────────────────────────────────────────
+
+    PresetRubro:
+      type: object
+      required: [rubro, nombre, categoriasIshikawa]
+      properties:
+        rubro: { $ref: '#/components/schemas/Rubro' }
+        nombre: { type: string }
+        categoriasIshikawa:
+          type: array
+          items: { type: string }
+          description: Las columnas del tablero de Ishikawa para este rubro.
+        plantillas:
+          type: array
+          items: { $ref: '#/components/schemas/Plantilla' }
+
+    Plantilla:
+      type: object
+      required: [id, titulo]
+      properties:
+        id: { type: string }
+        titulo: { type: string }
+        rubro: { $ref: '#/components/schemas/Rubro' }
+        descripcion: { type: string }
+
+    # ── El A3 ───────────────────────────────────────────────────────────────────────────
+
+    InformeResumen:
+      type: object
+      required: [id, equipoId, titulo, tipo, rubro, estado, autorId, version]
+      properties:
+        id: { type: string, format: uuid }
+        equipoId: { type: string, format: uuid }
+        titulo: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoA3' }
+        rubro: { $ref: '#/components/schemas/Rubro' }
+        estado: { $ref: '#/components/schemas/EstadoA3' }
+        autorId: { type: string, format: uuid }
+        facilitadorId: { type: string, format: uuid, nullable: true }
+        version: { type: integer, format: int64 }
+        actualizadoEn: { type: string, format: date-time }
+
+    Informe:
+      allOf:
+        - $ref: '#/components/schemas/InformeResumen'
+        - type: object
+          properties:
+            antecedentes: { type: string }
+            situacionActual: { type: string }
+            objetivo: { type: string }
+            conclusion: { type: string }
+            decisionCierre: { $ref: '#/components/schemas/DecisionCierre' }
+            metricas:
+              type: array
+              items: { $ref: '#/components/schemas/Metrica' }
+            cadenasPorques:
+              type: array
+              items: { $ref: '#/components/schemas/CadenaPorques' }
+            causasIshikawa:
+              type: array
+              items: { $ref: '#/components/schemas/CausaIshikawa' }
+            contramedidas:
+              type: array
+              items: { $ref: '#/components/schemas/Contramedida' }
+            noConformidad: { $ref: '#/components/schemas/DatosNoConformidad' }
+            verificacionEficacia: { $ref: '#/components/schemas/VerificacionEficacia' }
+            faltantesParaAvanzar:
+              type: array
+              items: { type: string }
+              description: >
+                Lo que falta para pasar al siguiente estado, calculado por el dominio con la
+                MISMA función que corre al avanzar. El frontend lo muestra y nunca lo recalcula.
+
+    Metrica:
+      type: object
+      required: [nombre, unidad, lineaBase, sentido]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        nombre: { type: string, maxLength: 120 }
+        unidad: { type: string, maxLength: 20 }
+        lineaBase: { type: number }
+        objetivo: { type: number, nullable: true }
+        resultado: { type: number, nullable: true }
+        sentido: { $ref: '#/components/schemas/SentidoMetrica' }
+
+    Porque:
+      type: object
+      required: [texto]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        texto: { type: string, maxLength: 500 }
+        evidencia:
+          type: string
+          maxLength: 500
+          description: El hecho que sostiene este porqué. Distingue hipótesis de causa verificada.
+        esCausaRaiz: { type: boolean, default: false }
+
+    CadenaPorques:
+      type: object
+      required: [porques]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        porques:
+          type: array
+          minItems: 1
+          maxItems: 7
+          items: { $ref: '#/components/schemas/Porque' }
+          description: No se obligan cinco porqués; se exige evidencia para no saltar niveles.
+
+    CausaIshikawa:
+      type: object
+      required: [categoria, texto]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        categoria:
+          type: string
+          description: Debe ser una de las categorías del preset del rubro del equipo.
+        texto: { type: string, maxLength: 500 }
+        esCausaRaiz: { type: boolean, default: false }
+
+    Contramedida:
+      type: object
+      required: [texto, causasAtacadas]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        texto: { type: string, maxLength: 500 }
+        causasAtacadas:
+          type: array
+          minItems: 1
+          items: { type: string, format: uuid }
+          description: >
+            Ids de las causas raíz que esta contramedida ataca. Al menos una: una contramedida
+            huérfana hace fallar la transición a IMPLEMENTACION.
+        acciones:
+          type: array
+          items: { $ref: '#/components/schemas/AccionPlan' }
+
+    AccionPlan:
+      type: object
+      required: [texto, responsableId, fechaLimite]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        texto: { type: string, maxLength: 500 }
+        responsableId: { type: string, format: uuid }
+        fechaLimite: { type: string, format: date }
+        estado: { $ref: '#/components/schemas/EstadoAccion' }
+
+    CambioEstado:
+      type: object
+      required: [desde, hacia, usuarioId, ocurridoEn]
+      properties:
+        desde: { $ref: '#/components/schemas/EstadoA3' }
+        hacia: { $ref: '#/components/schemas/EstadoA3' }
+        usuarioId: { type: string, format: uuid }
+        ocurridoEn: { type: string, format: date-time }
+
+    InformeSimilar:
+      type: object
+      required: [id, titulo, similitud]
+      properties:
+        id: { type: string, format: uuid }
+        titulo: { type: string }
+        estado: { $ref: '#/components/schemas/EstadoA3' }
+        similitud: { type: number, format: float, minimum: 0, maximum: 1 }
+
+    # ── No conformidad ──────────────────────────────────────────────────────────────────
+
+    DatosNoConformidad:
+      type: object
+      required: [origen, norma, requisito]
+      properties:
+        origen:
+          type: string
+          enum: [AUDITORIA_INTERNA, AUDITORIA_EXTERNA, RECLAMO_CLIENTE, PROCESO, PROVEEDOR]
+        norma:
+          type: string
+          maxLength: 40
+          example: ISO 9001
+        requisito:
+          type: string
+          maxLength: 20
+          description: Número de cláusula o requisito, nunca el texto de la norma
+          example: 7.1.5
+        correccionInmediata:
+          type: string
+          maxLength: 2000
+          description: Qué se hizo para contener la no conformidad (obligatoria para pasar a ANALISIS)
+
+    VerificacionEficacia:
+      type: object
+      required: [verificadaPorId, verificadaEn, evidencia]
+      properties:
+        verificadaPorId: { type: string, format: uuid }
+        verificadaEn: { type: string, format: date }
+        evidencia: { type: string, maxLength: 2000 }
+        eficaz:
+          type: boolean
+          description: Si no fue eficaz, el A3 vuelve a iterar en vez de cerrarse.
+
+    # ── Cuerpos de entrada ──────────────────────────────────────────────────────────────
+
+    CrearInformeRequest:
+      type: object
+      required: [titulo]
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          maxLength: 150
+        tipo:
+          allOf:
+            - $ref: '#/components/schemas/TipoA3'
+          default: MEJORA
+        plantillaId:
+          type: string
+          description: Identificador de una plantilla de ejemplo (opcional)
+        noConformidad:
+          allOf:
+            - $ref: '#/components/schemas/DatosNoConformidad'
+          description: Obligatorio si el tipo es NO_CONFORMIDAD; prohibido si es MEJORA
+
+    TransicionRequest:
+      type: object
+      required: [destino, version]
+      properties:
+        destino:
+          $ref: '#/components/schemas/EstadoA3'
+        version:
+          type: integer
+          format: int64
+          description: Versión del A3 que el cliente tiene (bloqueo optimista)
+
+    ListaMetricas:
+      type: object
+      required: [items, version]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Metrica' }
+        version: { $ref: '#/components/schemas/Version' }
+
+    ListaCadenasPorques:
+      type: object
+      required: [items, version]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CadenaPorques' }
+        version: { $ref: '#/components/schemas/Version' }
+
+    ListaCausasIshikawa:
+      type: object
+      required: [items, version]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CausaIshikawa' }
+        version: { $ref: '#/components/schemas/Version' }
+
+    ListaCausasRaiz:
+      type: object
+      required: [items, version]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [id, esCausaRaiz]
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: Id de un Porque o de una CausaIshikawa.
+              esCausaRaiz: { type: boolean }
+        version: { $ref: '#/components/schemas/Version' }
+
+    ListaContramedidas:
+      type: object
+      required: [items, version]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Contramedida' }
+        version: { $ref: '#/components/schemas/Version' }
+
+    # ── Coach ───────────────────────────────────────────────────────────────────────────
+
+    Observacion:
+      type: object
+      required: [id, tipo, severidad, mensaje, pregunta, estado]
+      properties:
+        id: { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [SIN_METRICA, OPINION_NO_HECHO, SOLUCION_COMO_PROBLEMA,
+                 OBJETIVO_SIN_FECHA, OBJETIVO_SIN_META, OBJETIVO_ES_TAREA,
+                 PORQUE_REPETIDO, SALTO_LOGICO, CULPA_PERSONA, SINTOMA_COMO_CAUSA]
+        severidad:
+          type: string
+          enum: [ALTA, MEDIA, BAJA]
+        mensaje: { type: string, maxLength: 500 }
+        pregunta: { type: string, maxLength: 300 }
+        estado:
+          type: string
+          enum: [PENDIENTE, ACEPTADA, DESCARTADA]
+
+    Revision:
+      type: object
+      required: [revisionId, seccion, desdeCache, observaciones]
+      properties:
+        revisionId: { type: string, format: uuid }
+        seccion:
+          type: string
+          enum: [SITUACION_ACTUAL, OBJETIVO, CAUSA_RAIZ]
+        desdeCache: { type: boolean }
+        versionPrompt: { type: string }
+        observaciones:
+          type: array
+          maxItems: 8
+          items: { $ref: '#/components/schemas/Observacion' }
+
+    # ── Errores ─────────────────────────────────────────────────────────────────────────
+
+    Problema:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+
+    ProblemaReglaA3:
+      allOf:
+        - $ref: '#/components/schemas/Problema'
+        - type: object
+          required: [faltantes]
+          properties:
+            faltantes:
+              type: array
+              items: { type: string }
+              description: >
+                TODOS los faltantes, no solo el primero. Es la decisión de diseño central de
+                avanzarA: quien completa un A3 ve de una vez todo lo que le falta.

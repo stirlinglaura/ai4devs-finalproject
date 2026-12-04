@@ -1,0 +1,14 @@
+target/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Entorno local: NUNCA commitear secretos (el secreto del JWT, las API keys)
+.env
+.env.local

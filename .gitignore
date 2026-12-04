@@ -1,0 +1,46 @@
+# ── Backend (Maven / Java) ───────────────────────────────────────────────────
+target/
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# ── Frontend (Node / Vite) ───────────────────────────────────────────────────
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# ── Secretos y configuración local ───────────────────────────────────────────
+# La API key del LLM y la clave JWT NUNCA van al repositorio: se leen del entorno.
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# ── Claude Code ──────────────────────────────────────────────────────────────
+# .claude/agents/ y .claude/settings.json SÍ se versionan (son del equipo).
+# Lo local de cada persona, no.
+.claude/settings.local.json
+
+# ── Base de datos local ──────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+pgdata/
+
+# ── Herramientas y sistema operativo ─────────────────────────────────────────
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# ── Modelos y binarios de trabajo ────────────────────────────────────────────
+*.asta.lock
+
+# ── Salidas de test y cobertura ──────────────────────────────────────────────
+coverage/
+playwright-report/
+test-results/

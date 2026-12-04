@@ -1,0 +1,15 @@
+# Preset del rubro "Gestión y servicios".
+codigo: GESTION_SERVICIOS
+nombre: Gestión y servicios
+categoriasIshikawa:
+  - { codigo: PROCESO,        nombre: Proceso }
+  - { codigo: PERSONAS,       nombre: Personas }
+  - { codigo: SISTEMAS,       nombre: Sistemas }
+  - { codigo: INFORMACION,    nombre: Información }
+  - { codigo: PROVEEDORES,    nombre: Proveedores }
+  - { codigo: NORMATIVA,      nombre: Normativa }
+plantillasSugeridas: [reclamos-reiterados, demoras-en-atencion]
+contextoCoach: >
+  El equipo presta servicios o gestiona procesos administrativos. Usá ejemplos de reclamos,
+  tiempos de respuesta, retrabajo administrativo, errores de registro o incumplimiento de
+  plazos, según el caso.

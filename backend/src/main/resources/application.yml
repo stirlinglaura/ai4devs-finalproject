@@ -1,0 +1,53 @@
+# Configuración del backend de RaízA3.
+#
+# 🔒 Ningún secreto va acá. El secreto del JWT se lee de una variable de entorno; el valor por
+#    defecto SOLO sirve para desarrollo local y la app ni arranca si es corto.
+spring:
+  application:
+    name: raiza3
+  jackson:
+    # Las fechas viajan como texto ISO-8601 ("2027-01-21"), no como números: legible en los logs
+    # y en el navegador, y sin ambigüedad de zona horaria.
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  threads:
+    virtual:
+      # Hilos virtuales de Java 21: el backend pasa casi todo su tiempo esperando (la base, el
+      # LLM), y así soporta muchos pedidos en espera sin un pool de hilos grande.
+      enabled: true
+
+server:
+  port: 8080
+  error:
+    # 🔒 Nunca mandar stack traces al cliente. Los errores salen como problem+json desde
+    #    ManejadorErroresGlobal.
+    include-stacktrace: never
+    include-message: never
+
+raiza3:
+  jwt:
+    # ⚠️ EN PRODUCCIÓN: definir RAIZA3_JWT_SECRETO con un valor aleatorio de 32+ bytes.
+    secreto: ${RAIZA3_JWT_SECRETO:clave-solo-para-desarrollo-local-cambiar-en-produccion}
+    vigencia-segundos: 28800   # 8 horas: una jornada de trabajo
+  coach:
+    # Tope de revisiones por equipo por día. Cada revisión cuesta plata.
+    cupo-diario-por-equipo: 30
+
+logging:
+  level:
+    uy.raiza3: INFO
+
+# ⏳ ENTREGA 2: al activar JPA y Flyway en el pom, agregar acá el datasource:
+#
+# spring:
+#   datasource:
+#     url: ${RAIZA3_DB_URL:jdbc:postgresql://localhost:5432/raiza3}
+#     username: ${RAIZA3_DB_USER:raiza3}
+#     password: ${RAIZA3_DB_PASSWORD:raiza3_dev}
+#   jpa:
+#     hibernate:
+#       ddl-auto: validate      # las tablas las crea Flyway, nunca Hibernate
+#     open-in-view: false       # evita consultas sorpresa al serializar la respuesta
+#   flyway:
+#     locations: classpath:db/migration

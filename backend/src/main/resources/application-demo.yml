@@ -1,0 +1,13 @@
+# Perfil demo: todo simulado, sin red, sin base de datos, sin API key.
+#
+# 📘 ADR-003: el modo demo no se recorta. Garantiza que la demo de la entrega funcione en
+#    cualquier máquina, y que el CI corra sin secretos.
+#
+# Uso:  mvn spring-boot:run -Dspring-boot.run.profiles=demo
+raiza3:
+  coach:
+    cupo-diario-por-equipo: 100   # en la demo no tiene sentido quedarse sin revisiones
+
+logging:
+  level:
+    uy.raiza3: DEBUG

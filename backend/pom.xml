@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Backend de RaízA3: monolito modular con Clean Architecture (hexagonal) + DDD.
+
+  📘 ¿Por qué un solo módulo de Maven y no uno por capa?
+     Porque los límites NO se defienden con artefactos de Maven, sino con un test:
+     ArquitecturaTest usa Spring Modulith verify() y falla si un módulo toca las clases
+     internas de otro. Un módulo Maven por capa daría 16 artefactos (4 módulos x 4 capas)
+     para un MVP de una persona: todo el costo, ninguna ventaja que el test no dé ya.
+     Ver ADR-001 en docs/adr/.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.6</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>uy.raiza3</groupId>
+  <artifactId>raiza3-backend</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <name>RaizA3 Backend</name>
+  <description>Aplicacion web para resolver problemas con el metodo A3 Lean</description>
+
+  <properties>
+    <java.version>21</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Spring Modulith: verifica los limites entre modulos y publica eventos de dominio. -->
+      <dependency>
+        <groupId>org.springframework.modulith</groupId>
+        <artifactId>spring-modulith-bom</artifactId>
+        <version>1.2.6</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- Capa web: controladores REST. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!-- @Valid en los DTO de entrada (la validacion de FORMA; las REGLAS viven en el dominio). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- Verificacion de limites entre modulos (@ApplicationModule, ApplicationModules.verify()). -->
+    <dependency>
+      <groupId>org.springframework.modulith</groupId>
+      <artifactId>spring-modulith-starter-core</artifactId>
+    </dependency>
+
+    <!-- Eventos de dominio entre modulos (@ApplicationModuleListener): va aparte del core. -->
+    <dependency>
+      <groupId>org.springframework.modulith</groupId>
+      <artifactId>spring-modulith-events-api</artifactId>
+    </dependency>
+
+    <!--
+      ⏳ ENTREGA 2: persistencia real. Hoy los adaptadores de persistencia son en memoria
+         (ver infraestructura/persistencia de cada modulo), asi la app arranca sin base de datos.
+         Al activar estas tres dependencias hay que: escribir los @Entity de JPA en
+         infraestructura/persistencia, sus mapeadores hacia el dominio, y correr Flyway con
+         resources/db/migration/V1__esquema_inicial.sql (que ya esta escrito).
+
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-jpa</artifactId>
+      </dependency>
+      <dependency>
+        <groupId>org.flywaydb</groupId>
+        <artifactId>flyway-database-postgresql</artifactId>
+      </dependency>
+      <dependency>
+        <groupId>org.postgresql</groupId>
+        <artifactId>postgresql</artifactId>
+        <scope>runtime</scope>
+      </dependency>
+    -->
+
+    <!-- ⏳ ENTREGA 2: Spring AI, detras del puerto ProveedorLlm (ADR-003).
+         Hoy el unico adaptador es ProveedorLlmSimulado, que garantiza demo y tests sin red. -->
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.modulith</groupId>
+      <artifactId>spring-modulith-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

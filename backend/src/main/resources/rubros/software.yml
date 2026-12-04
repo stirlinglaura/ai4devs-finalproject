@@ -1,0 +1,22 @@
+# Preset del rubro "Software".
+#
+# 📘 ADR-010: agregar un rubro nuevo = agregar un archivo como este (no requiere programar).
+#    Las categorías de abajo son los códigos que el dominio valida al guardar una causa de
+#    Ishikawa: si el frontend manda una categoría que no está en esta lista, se rechaza.
+codigo: SOFTWARE
+nombre: Software
+categoriasIshikawa:
+  - { codigo: REQUISITOS,     nombre: Requisitos }
+  - { codigo: DISENO,         nombre: Diseño }
+  - { codigo: CODIGO,         nombre: Código }
+  - { codigo: DATOS_PRUEBA,   nombre: Datos de prueba }
+  - { codigo: ENTORNO,        nombre: Entorno }
+  - { codigo: INTEGRACIONES,  nombre: Integraciones }
+  - { codigo: HERRAMIENTAS,   nombre: Herramientas }
+  - { codigo: PERSONAS,       nombre: Personas y comunicación }
+plantillasSugeridas: [defectos-recurrentes, demoras-de-entrega]
+contextoCoach: >
+  El equipo desarrolla software. Usá ejemplos de defectos que llegan a producción, retrabajo,
+  tiempo de ciclo, fallas en despliegues o incidentes recurrentes, según el caso.
+  Al hablar de mediciones, pensá en cosas que un equipo de software puede medir de verdad
+  (cantidad de incidentes, tiempo hasta detectar, porcentaje de despliegues con rollback).

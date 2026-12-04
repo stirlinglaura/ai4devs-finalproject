@@ -1,0 +1,15 @@
+# Preset del rubro "Industria y agro".
+codigo: INDUSTRIA_AGRO
+nombre: Industria y agro
+categoriasIshikawa:
+  # Las 6M clásicas del diagrama de Ishikawa en manufactura.
+  - { codigo: METODO,          nombre: Método }
+  - { codigo: MANO_DE_OBRA,    nombre: Mano de obra }
+  - { codigo: MAQUINA,         nombre: Máquina }
+  - { codigo: MATERIAL,        nombre: Material }
+  - { codigo: MEDICION,        nombre: Medición }
+  - { codigo: MEDIO_AMBIENTE,  nombre: Medio ambiente }
+plantillasSugeridas: [scrap-envasado, perdidas-poscosecha]
+contextoCoach: >
+  El equipo trabaja en producción industrial o agropecuaria. Usá ejemplos de scrap, paradas de
+  máquina, rendimiento por hectárea o mermas, según el caso.

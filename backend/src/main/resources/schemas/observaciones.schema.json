@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raiza3.uy/schemas/observaciones.schema.json",
+  "title": "Observaciones del coach",
+  "description": "Contrato de salida del LLM (ADR-005). Nada que no cumpla este esquema entra al sistema: ante un JSON inválido se reintenta una vez y despues se descarta. Este archivo es la fuente de verdad del contrato y se incluye textualmente en los prompts.",
+  "type": "object",
+  "required": ["observaciones"],
+  "additionalProperties": false,
+  "properties": {
+    "observaciones": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["tipo", "severidad", "mensaje", "pregunta"],
+        "additionalProperties": false,
+        "properties": {
+          "tipo": {
+            "description": "Que clase de problema de metodo detecto. Tiene que ser uno de estos: si el modelo inventa otro, la observacion se descarta.",
+            "type": "string",
+            "enum": [
+              "CONFUNDE_SINTOMA_CON_CAUSA",
+              "HIPOTESIS_SIN_VERIFICAR",
+              "ATRIBUYE_A_PERSONAS",
+              "FALTA_DATO",
+              "OBJETIVO_NO_MEDIBLE",
+              "SALTO_LOGICO",
+              "ALCANCE_DEMASIADO_AMPLIO"
+            ]
+          },
+          "severidad": {
+            "description": "Sirve para ordenar, no para bloquear: ninguna observacion impide avanzar el A3.",
+            "type": "string",
+            "enum": ["ALTA", "MEDIA", "BAJA"]
+          },
+          "mensaje": {
+            "description": "Que ve el coach. No reescribe el A3 ni propone el texto correcto.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          },
+          "pregunta": {
+            "description": "Obligatoria: un coach Lean pregunta, no dictamina. Es lo que el equipo deberia preguntarse.",
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 500
+          }
+        }
+      }
+    }
+  }
+}
