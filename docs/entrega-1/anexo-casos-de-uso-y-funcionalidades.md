@@ -111,15 +111,15 @@ Líneas punteadas = dependencias entre casos de uso (`requiere`, `extiende`) o s
 
 | CU | Caso de uso | Actor | HU | Endpoint | Regla clave |
 |---|---|---|---|---|---|
-| CU-06 | Listar y filtrar A3 del equipo | Miembro | HU-04 | `GET /api/equipos/{id}/informes?estado=&tipo=` | Solo los A3 del propio equipo (previene BOLA) |
+| CU-06 | Listar y filtrar A3 del equipo | Miembro | HU-19 | `GET /api/equipos/{id}/informes?estado=&tipo=` | Solo los A3 del propio equipo (previene BOLA) · estado inválido → 400 con los válidos |
 | CU-07 | Crear A3 desde cero o desde plantilla | Autor | HU-04, HU-17 | `POST /api/equipos/{id}/informes` | Nace en Borrador con el creador como autor · título ≥ 5 caracteres |
 | CU-08 | Elegir plantilla de ejemplo | Autor | HU-04 | `GET /api/plantillas?rubro=` | Primero las plantillas del rubro del equipo, el resto debajo (6 en total) |
 | CU-09 | Editar secciones con guardado automático | Autor | HU-05 | `PATCH /api/informes/{id}` | Guarda tras 1 s de inactividad · reintento sin conexión · lectura si no es autor ni facilitador |
 | CU-10 | Registrar métricas | Autor | HU-06 | `PUT /api/informes/{id}/metricas` | Nombre, unidad, **sentido**, línea base, objetivo y resultado · gráfico antes/objetivo/después |
-| CU-16 | Asignar facilitador | Autor / Admin | HU-11 | `PUT /api/informes/{id}/facilitador` | **Nadie facilita su propio A3** |
+| CU-16 | Asignar facilitador | Autor / Admin | HU-20 | `PUT /api/informes/{id}/facilitador` | **Nadie facilita su propio A3** · solo miembros del equipo · no se cambia en un A3 cerrado |
 | CU-17 ⭐ | Avanzar el A3 por los estados PDCA | Autor | HU-10 | `POST /api/informes/{id}/transiciones` | Devuelve **todos** los faltantes · control de edición simultánea por versión · 403 a usuarios ajenos |
 | CU-18 | Cerrar el A3 con una decisión | Facilitador | HU-11 | `POST /api/informes/{id}/transiciones` | Solo el facilitador · todas las métricas con resultado · decisión estandarizar / iterar |
-| CU-19 | Consultar historial de estados | Miembro | HU-10 | `GET /api/informes/{id}/historial` | Quién, cuándo y de qué estado a cuál: evidencia de la acción correctiva |
+| CU-19 | Consultar historial de estados | Miembro | HU-21 | `GET /api/informes/{id}/historial` | Quién, cuándo y de qué estado a cuál, ordenado por fecha: evidencia de la acción correctiva |
 | CU-20 | Imprimir el A3 en una hoja | Facilitador / Autor | HU-15 | Ruta `/a3/:id/imprimir` | 7 secciones en una hoja apaisada, sin menús (ADR-008: CSS, no PDF en backend) |
 
 ### F3 · Análisis de causa raíz (P1) · F4 · Métricas (P1)
@@ -236,14 +236,14 @@ mindmap
 | HU-01 | Iniciar sesión | CU-01 | P1 |
 | HU-02 | Crear equipo e invitar | CU-02, CU-03, CU-05 | P1 |
 | HU-03 | Unirse con código | CU-04 | P1 |
-| HU-04 | Crear A3 desde cero o plantilla | CU-06, CU-07, CU-08 | P1 |
+| HU-04 | Crear A3 desde cero o plantilla | CU-07, CU-08 | P1 |
 | HU-05 | Secciones con guardado automático | CU-09 | P1 |
 | HU-06 | Métricas | CU-10 | P1 |
 | HU-07 | 5 porqués | CU-11, CU-13 | P1 |
 | HU-08 | Ishikawa | CU-12, CU-13 | P1 |
 | HU-09 | Contramedidas y plan | CU-14, CU-15 | P1 |
-| HU-10 ⭐ | Estados PDCA | CU-17, CU-19 | P1 |
-| HU-11 | Cierre por el facilitador | CU-16, CU-18 | P1 |
+| HU-10 ⭐ | Estados PDCA | CU-17 | P1 |
+| HU-11 | Cierre por el facilitador | CU-18 | P1 |
 | HU-12 ⭐ | Revisión del coach | CU-24 | P2 |
 | HU-13 | Aceptar o descartar observaciones | CU-25 | P2 |
 | HU-14 | Modo demo | CU-26 | P2 |
@@ -251,5 +251,8 @@ mindmap
 | HU-16 | A3 similares | CU-27, CU-28 | P3 |
 | HU-17 ⭐ | Registrar no conformidad | CU-07, CU-21, CU-23 | P2 |
 | HU-18 | Verificar eficacia y cerrar | CU-22 | P2 |
+| HU-19 | Listar y filtrar A3 del equipo | CU-06 | P1 |
+| HU-20 | Asignar facilitador | CU-16 | P1 |
+| HU-21 | Consultar historial de estados | CU-19 | P1 |
 
-**28 casos de uso** cubren las **18 historias** del backlog (66 puntos).
+**28 casos de uso** cubren las **21 historias** del backlog (69 puntos).

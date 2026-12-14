@@ -1451,11 +1451,11 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | POST | `/api/equipos` | Crear un equipo con su rubro (`{ "nombre": "...", "rubro": "INDUSTRIA_AGRO" }`) | HU-02 |
 | POST | `/api/equipos/{equipoId}/invitaciones` | Generar un código de invitación | HU-02 |
 | POST | `/api/invitaciones/{codigo}/aceptar` | Unirse a un equipo con un código | HU-03 |
-| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-04 |
+| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-19 |
 | **POST** | **`/api/equipos/{equipoId}/informes`** | **Crear un A3 de Mejora o de No conformidad (desde cero o desde plantilla)** | **HU-04, HU-17** |
 | GET | `/api/plantillas?rubro=` | Listar las plantillas de ejemplo (las del rubro primero) | HU-04 |
 | GET | `/api/informes/{id}` | Obtener un A3 completo | HU-05 |
-| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-10 |
+| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-21 |
 | PATCH | `/api/informes/{id}` | Actualizar secciones de texto (guardado automático) | HU-05 |
 | PUT | `/api/informes/{id}/metricas` | Reemplazar las métricas | HU-06 |
 | PUT | `/api/informes/{id}/cadenas-porques` | Reemplazar las cadenas de porqués | HU-07 |
@@ -1463,7 +1463,7 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | PUT | `/api/informes/{id}/causas-raiz` | Marcar qué porqués o causas son raíz | HU-07, HU-08 |
 | PUT | `/api/informes/{id}/contramedidas` | Reemplazar contramedidas, sus vínculos y el plan | HU-09 |
 | PATCH | `/api/informes/{id}/acciones/{accionId}` | Cambiar el estado de una acción del plan | HU-09 |
-| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-11 |
+| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-20 |
 | PUT | `/api/informes/{id}/no-conformidad` | Actualizar origen, norma, requisito y corrección inmediata (solo No conformidad) | HU-17 |
 | PUT | `/api/informes/{id}/verificacion-eficacia` | Registrar la verificación de eficacia (solo No conformidad, en Seguimiento) | HU-18 |
 | **POST** | **`/api/informes/{id}/transiciones`** | **Avanzar al siguiente estado PDCA** | **HU-10, HU-11** |
@@ -1945,14 +1945,14 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | HU-01 | Identidad y equipos | Iniciar sesión | P1 | 2 |
 | HU-02 | Identidad y equipos | Crear un equipo e invitar miembros | P1 | 3 |
 | HU-03 | Identidad y equipos | Unirse a un equipo con un código | P1 | 2 |
-| HU-04 | Gestión del A3 | Crear un A3 desde cero o desde plantilla | P1 | 3 |
+| HU-04 | Gestión del A3 | Crear un A3 desde cero o desde plantilla | P1 | 2 |
 | HU-05 | Gestión del A3 | Completar las secciones con guardado automático | P1 | 5 |
 | HU-06 | Gestión del A3 | Registrar métricas de línea base, objetivo y resultado | P1 | 3 |
 | HU-07 | Causa raíz | Analizar con 5 porqués | P1 | 5 |
 | HU-08 | Causa raíz | Clasificar causas con Ishikawa | P1 | 3 |
 | HU-09 | Gestión del A3 | Definir contramedidas y plan de implementación | P1 | 5 |
 | **HU-10** ⭐ | Gestión del A3 | **Avanzar el A3 por los estados PDCA** | P1 | 5 |
-| HU-11 | Gestión del A3 | Cerrar el A3 como facilitador | P1 | 3 |
+| HU-11 | Gestión del A3 | Cerrar el A3 como facilitador | P1 | 2 |
 | **HU-12** ⭐ | Coach IA | **Pedir una revisión al coach** | P2 | 8 |
 | HU-13 | Coach IA | Aceptar o descartar observaciones | P2 | 2 |
 | HU-14 | Coach IA | Usar la aplicación en modo demo, sin API key | P2 | 2 |
@@ -1960,9 +1960,14 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | HU-16 | Conocimiento | Ver A3 similares del equipo | P3 | 5 |
 | **HU-17** ⭐ | No conformidad | **Registrar una no conformidad con su corrección inmediata** | P2 | 5 |
 | HU-18 | No conformidad | Verificar la eficacia y cerrar una no conformidad | P2 | 3 |
-| | | **Total** | | **66** |
+| HU-19 | Gestión del A3 | Listar y filtrar los A3 del equipo | P1 | 2 |
+| HU-20 | Gestión del A3 | Asignar el facilitador de un A3 | P1 | 2 |
+| HU-21 | Gestión del A3 | Consultar el historial de estados | P1 | 1 |
+| | | **Total** | | **69** |
 
 ⭐ Historias principales: se detallan con más escenarios porque concentran las reglas del dominio, el coach de IA y la acción correctiva de un sistema de gestión ISO. Las tres forman parte del MVP comprometido (P1 y P2).
+
+> HU-19, HU-20 y HU-21 separan en historias propias funciones que antes estaban dentro de HU-04, HU-11 y HU-10. Por eso HU-04 y HU-11 bajaron de 3 a 2 puntos, y el escenario del historial pasó de HU-10 a HU-21.
 
 ---
 
@@ -1979,13 +1984,12 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 
 | # | Escenario | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|---|
-| 1 | Avance válido | el A3 está en Borrador, con antecedentes, una métrica con línea base y un objetivo con métrica, meta y fecha futura | la autora pulsa "Avanzar a Análisis" | cambia el estado a Análisis, incrementa la versión y muestra el nuevo estado en el indicador |
+| 1 | Avance válido | el A3 está en Borrador, con antecedentes, una métrica con línea base y un objetivo con métrica, meta y fecha futura | la autora pulsa "Avanzar a Análisis" | cambia el estado a Análisis, incrementa la versión, muestra el nuevo estado en el indicador y registra la transición en el historial (ver HU-21) |
 | 2 | Faltan datos | el objetivo no tiene fecha y la situación actual no tiene métricas | la autora pulsa "Avanzar a Análisis" | no cambia el estado y muestra **todos** los faltantes: "El objetivo no tiene fecha límite" y "La situación actual no tiene ninguna métrica con línea base" |
 | 3 | Contramedida huérfana | el A3 está en Análisis y una contramedida no se vincula a ninguna causa raíz | la autora intenta avanzar a Implementación | no cambia el estado e indica qué contramedida no tiene causa raíz |
 | 4 | Edición simultánea | otra persona del equipo modificó el A3 después de que la autora lo abrió | la autora intenta avanzar | responde que el A3 cambió, recarga la versión actual y no aplica la transición |
 | 5 | Usuario ajeno | el usuario no es miembro del equipo del A3 | intenta avanzar el estado por la API | responde 403 y no revela el contenido del A3 |
 | 6 | No conformidad sin corrección | el A3 es de tipo No conformidad y no tiene registrada la corrección inmediata | la autora intenta avanzar a Análisis | no cambia el estado e indica "Registrá la corrección inmediata y su fecha" |
-| 7 | Historial | la transición se realiza | — | registra en el historial el estado anterior, el nuevo, quién lo hizo y cuándo |
 
 #### HU-12 · Pedir una revisión al coach ⭐
 
@@ -2061,7 +2065,7 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 
 #### HU-04 · Crear un A3 desde cero o desde plantilla
 
-**Como** miembro de un equipo · **necesito** crear un A3 en blanco o a partir de una plantilla · **con la finalidad de** empezar rápido y aprender el método con ejemplos. · *P1 · 3 puntos*
+**Como** miembro de un equipo · **necesito** crear un A3 en blanco o a partir de una plantilla · **con la finalidad de** empezar rápido y aprender el método con ejemplos. · *P1 · 2 puntos*
 
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
@@ -2123,14 +2127,15 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 
 #### HU-11 · Cerrar el A3 como facilitador
 
-**Como** facilitador · **necesito** revisar el resultado y cerrar el A3 con una decisión · **con la finalidad de** garantizar que la mejora se verificó antes de darla por terminada. · *P1 · 3 puntos*
+**Como** facilitador · **necesito** revisar el resultado y cerrar el A3 con una decisión · **con la finalidad de** garantizar que la mejora se verificó antes de darla por terminada. · *P1 · 2 puntos*
+
+La asignación del facilitador se detalla en HU-20.
 
 | # | En caso que… | Cuando… | El sistema… |
 |---|---|---|---|
 | 1 | soy el facilitador, todas las métricas tienen resultado y elegí "Estandarizar" | cierro el A3 | lo pasa a Cerrado y registra la fecha |
 | 2 | soy la autora | intento cerrar | no lo permite: solo el facilitador puede cerrar |
-| 3 | intento asignarme como facilitadora de mi propio A3 | guardo | no lo permite |
-| 4 | falta el resultado de una métrica | cierro | no cierra e indica qué métrica no tiene resultado |
+| 3 | falta el resultado de una métrica | cierro | no cierra e indica qué métrica no tiene resultado |
 
 #### HU-13 · Aceptar o descartar observaciones
 
@@ -2180,6 +2185,42 @@ Estimación en puntos de historia (1, 2, 3, 5, 8). Prioridad según la ficha: **
 | 2 | no hay verificación de eficacia registrada | intento cerrar | no cierra e indica "Registrá la verificación de eficacia: responsable, fecha y evidencia" |
 | 3 | la fecha de verificación es anterior a la última acción completada del plan | guardo la verificación | indica que la eficacia se verifica después de implementar las acciones |
 
+#### HU-19 · Listar y filtrar los A3 del equipo
+
+**Como** miembro de un equipo · **necesito** ver los A3 de mi equipo y filtrarlos por estado y por tipo · **con la finalidad de** encontrar rápido los que tengo que completar, revisar o mostrar en una auditoría. · *P1 · 2 puntos*
+
+| # | En caso que… | Cuando… | El sistema… |
+|---|---|---|---|
+| 1 | el equipo tiene A3 en distintos estados | abro el listado | muestra todos los A3 del equipo con título, tipo, estado, autor, facilitador y fecha de última modificación |
+| 2 | elijo el filtro estado "Análisis" y tipo "No conformidad" | aplico los filtros | muestra solo los A3 que cumplen los dos filtros |
+| 3 | ningún A3 cumple los filtros | aplico los filtros | muestra "No hay A3 con estos filtros" y un botón para limpiarlos |
+| 4 | no soy miembro de ese equipo | pido el listado por la API con su `equipoId` | responde 403 y no devuelve ningún A3 |
+| 5 | envío por la API un estado que no existe | pido el listado | responde 400 e indica los estados válidos |
+
+#### HU-20 · Asignar el facilitador de un A3
+
+**Como** autora de un A3 o administradora del equipo · **necesito** asignar un facilitador · **con la finalidad de** que otra persona revise el A3 y apruebe el cierre. · *P1 · 2 puntos*
+
+| # | En caso que… | Cuando… | El sistema… |
+|---|---|---|---|
+| 1 | elijo a un miembro del equipo que no es el autor | guardo | lo asigna como facilitador y lo muestra en el encabezado y en el listado |
+| 2 | intento asignarme como facilitadora de mi propio A3 | guardo | no lo permite: "Nadie puede facilitar su propio A3" |
+| 3 | elijo a alguien | abro el selector | solo ofrece miembros del equipo, sin incluir al autor |
+| 4 | soy miembro, pero no autora ni administradora | intento asignar un facilitador | responde 403 |
+| 5 | el A3 ya tiene facilitador | elijo a otro miembro | reemplaza al facilitador y deja registrado quién hizo el cambio y cuándo |
+| 6 | el A3 está en Cerrado | intento cambiar el facilitador | no lo permite: el A3 cerrado no se modifica |
+
+#### HU-21 · Consultar el historial de estados
+
+**Como** miembro del equipo o responsable de calidad · **necesito** ver el historial de cambios de estado de un A3 · **con la finalidad de** saber quién lo avanzó y cuándo, y usarlo como evidencia de la acción correctiva. · *P1 · 1 punto*
+
+| # | En caso que… | Cuando… | El sistema… |
+|---|---|---|---|
+| 1 | el A3 pasó de Borrador a Análisis y luego a Implementación | abro el historial | muestra las dos transiciones ordenadas por fecha, cada una con estado anterior, estado nuevo, usuario y fecha y hora |
+| 2 | el A3 sigue en Borrador y nunca avanzó | abro el historial | muestra solo el alta en Borrador, con el autor y la fecha de creación |
+| 3 | el A3 es de tipo No conformidad y está Cerrado | abro la vista de impresión | incluye el historial junto a la verificación de eficacia |
+| 4 | no soy miembro del equipo del A3 | pido el historial por la API | responde 403 y no revela el contenido |
+
 ---
 
 ## 6. Tickets de trabajo
@@ -2228,24 +2269,24 @@ Un ticket está terminado cuando:
 | RA3-T-01 | Infra | Monorepo, esqueleto Spring Boot y Vite, Docker Compose con pgvector, `CLAUDE.md` | — | P1 | 3 | It1 | — |
 | RA3-T-02 | Infra | Pipeline de CI: build, tests, gates de cobertura JaCoCo, gitleaks | — | P1 | 3 | It1 | T-01 |
 | RA3-T-03 | Infra | Dockerfile multi-etapa y primer despliegue del esqueleto | — | P1 | 3 | It2 | T-02 |
-| **RA3-T-04** ⭐ | BD | **Migración V1: esquema de identidad e informes (con rubro, tipo, No conformidad e historial)** | HU-01 a HU-11, HU-17, HU-18 | P1 | 3 | It1 | T-01 |
+| **RA3-T-04** ⭐ | BD | **Migración V1: esquema de identidad e informes (con rubro, tipo, No conformidad e historial)** | HU-01 a HU-11, HU-17 a HU-21 | P1 | 3 | It1 | T-01 |
 | RA3-T-05 | BD | Migraciones V2 (coach) y V3 (embeddings) | HU-12, HU-16 | P2 | 1 | It2 | T-04 |
 | RA3-T-06 | BD | Datos del perfil `demo`: usuarios, 3 equipos (uno por rubro) y 6 plantillas | HU-04, HU-14 | P1 | 3 | It3 | T-04, T-29 |
 | RA3-T-07 | Backend | Login con JWT, BCrypt y rate limiting | HU-01 | P1 | 4 | It1 | T-04 |
 | RA3-T-08 | Backend | Equipos (con rubro) e invitaciones por código | HU-02, HU-03 | P1 | 3 | It1 | T-07 |
 | RA3-T-09 | Backend | Dominio `InformeA3`: tipo, secciones, métricas, causas, contramedidas y plan (TDD) | HU-05 a HU-09 | P1 | 5 | It1 | T-01 |
-| **RA3-T-10** ⭐ | Backend | **Transiciones PDCA con reglas, historial de estados y endpoints (TDD)** | HU-10, HU-11 | P1 | 5 | It2 | T-09 |
-| RA3-T-11 | Backend | Endpoints de las partes del A3, autorización por equipo y tests de integración | HU-04 a HU-09 | P1 | 5 | It2 | T-09 |
+| **RA3-T-10** ⭐ | Backend | **Transiciones PDCA con reglas, historial de estados y endpoints (TDD)** | HU-10, HU-11, HU-21 | P1 | 5 | It2 | T-09 |
+| RA3-T-11 | Backend | Endpoints de las partes del A3, autorización por equipo y tests de integración | HU-04 a HU-09, HU-19, HU-20 | P1 | 5 | It2 | T-09 |
 | RA3-T-12 | Backend | Test de arquitectura con Spring Modulith | — | P1 | 1 | It1 | T-01 |
 | RA3-T-13 | IA | Puerto `ProveedorLlm`, adaptador simulado y adaptador Spring AI | HU-12, HU-14 | P2 | 3 | It3 | T-09 |
 | **RA3-T-14** ⭐ | IA | **Caso de uso `RevisarSeccion`: prompt con contexto de rubro, enmascarado, validación, caché y límites** | HU-12 | P2 | 6 | It3 | T-05, T-13, T-29 |
 | RA3-T-15 | IA | Prompts v1 de las 3 secciones y set de evaluación del coach | HU-12 | P2 | 4 | It5 | T-14 |
 | RA3-T-16 | Backend | Aceptar y descartar observaciones | HU-13 | P2 | 1 | It3 | T-14 |
 | RA3-T-17 | Frontend | Login, mis equipos (con selector de rubro) y unirse con código | HU-01 a HU-03 | P1 | 4 | It2 | T-08, T-29 |
-| RA3-T-18 | Frontend | Listado de A3 (filtros por estado y tipo) y creación desde cero o plantilla | HU-04 | P1 | 3 | It2 | T-11 |
+| RA3-T-18 | Frontend | Listado de A3 (filtros por estado y tipo) y creación desde cero o plantilla | HU-04, HU-19 | P1 | 3 | It2 | T-11 |
 | RA3-T-19 | Frontend | Editor por secciones con guardado automático y métricas | HU-05, HU-06 | P1 | 6 | It3 | T-11 |
 | RA3-T-20 | Frontend | 5 porqués, Ishikawa con las categorías del rubro, contramedidas y plan | HU-07 a HU-09 | P1 | 6 | It3 | T-19, T-29 |
-| RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11 | P1 | 2 | It4 | T-10, T-19 |
+| RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11, HU-21 | P1 | 2 | It4 | T-10, T-19 |
 | **RA3-T-22** ⭐ | Frontend | **Panel del coach** | HU-12, HU-13 | P2 | 3 | It4 | T-14, T-19 |
 | RA3-T-23 | Frontend | Vista de impresión en una hoja | HU-15 | P2 | 2 | Si sobra tiempo | T-20 |
 | RA3-T-24 | QA | Tests E2E con Playwright (flujo de la autora y flujo del facilitador sobre una No conformidad) | HU-10 a HU-13, HU-17, HU-18 | P1 | 3 | It6 | T-22, T-30 |
@@ -2266,7 +2307,7 @@ Un ticket está terminado cuando:
 | Campo | Valor |
 |---|---|
 | **Tipo** | Base de datos |
-| **Historias** | HU-01 a HU-11, HU-17, HU-18 |
+| **Historias** | HU-01 a HU-11, HU-17 a HU-21 |
 | **Prioridad / Estimación** | P1 · 3 h |
 | **Iteración** | It1 |
 | **Depende de** | RA3-T-01 |
@@ -2302,7 +2343,7 @@ Un ticket está terminado cuando:
 | Campo | Valor |
 |---|---|
 | **Tipo** | Backend (dominio + aplicación + web) |
-| **Historias** | HU-10, HU-11 (y las reglas de HU-17 y HU-18) |
+| **Historias** | HU-10, HU-11, HU-21 (y las reglas de HU-17 y HU-18) |
 | **Prioridad / Estimación** | P1 · 5 h |
 | **Iteración** | It2 |
 | **Depende de** | RA3-T-09 |

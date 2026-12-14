@@ -39,11 +39,11 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | POST | `/api/equipos` | Crear un equipo con su rubro (`{ "nombre": "...", "rubro": "INDUSTRIA_AGRO" }`) | HU-02 |
 | POST | `/api/equipos/{equipoId}/invitaciones` | Generar un código de invitación | HU-02 |
 | POST | `/api/invitaciones/{codigo}/aceptar` | Unirse a un equipo con un código | HU-03 |
-| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-04 |
+| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-19 |
 | **POST** | **`/api/equipos/{equipoId}/informes`** | **Crear un A3 de Mejora o de No conformidad (desde cero o desde plantilla)** | **HU-04, HU-17** |
 | GET | `/api/plantillas?rubro=` | Listar las plantillas de ejemplo (las del rubro primero) | HU-04 |
 | GET | `/api/informes/{id}` | Obtener un A3 completo | HU-05 |
-| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-10 |
+| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-21 |
 | PATCH | `/api/informes/{id}` | Actualizar secciones de texto (guardado automático) | HU-05 |
 | PUT | `/api/informes/{id}/metricas` | Reemplazar las métricas | HU-06 |
 | PUT | `/api/informes/{id}/cadenas-porques` | Reemplazar las cadenas de porqués | HU-07 |
@@ -51,7 +51,7 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | PUT | `/api/informes/{id}/causas-raiz` | Marcar qué porqués o causas son raíz | HU-07, HU-08 |
 | PUT | `/api/informes/{id}/contramedidas` | Reemplazar contramedidas, sus vínculos y el plan | HU-09 |
 | PATCH | `/api/informes/{id}/acciones/{accionId}` | Cambiar el estado de una acción del plan | HU-09 |
-| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-11 |
+| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-20 |
 | PUT | `/api/informes/{id}/no-conformidad` | Actualizar origen, norma, requisito y corrección inmediata (solo No conformidad) | HU-17 |
 | PUT | `/api/informes/{id}/verificacion-eficacia` | Registrar la verificación de eficacia (solo No conformidad, en Seguimiento) | HU-18 |
 | **POST** | **`/api/informes/{id}/transiciones`** | **Avanzar al siguiente estado PDCA** | **HU-10, HU-11** |
