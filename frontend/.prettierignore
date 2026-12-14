@@ -1,0 +1,5 @@
+# 📘 index.css está escrito a mano en formato compacto, con reglas de una línea como
+#    `h2 { font-size: 1.6rem; }`. Prettier no tiene opción para conservar ese formato: lo
+#    expandiría a tres líneas por regla (más de 200 líneas de diff en la primera edición).
+#    Por eso queda fuera; si se edita, se respeta el estilo a mano.
+src/index.css

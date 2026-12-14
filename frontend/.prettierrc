@@ -1,0 +1,18 @@
+# Formato del frontend. Hoy lo aplica solo el hook de Claude Code (.claude/settings.json), sobre
+# cada archivo de frontend/ que edita: no hay script de npm ni chequeo en CI.
+#
+# 📘 Estos valores salen de medir el código que ya existía contra varias configuraciones, no de
+#    una preferencia: son los que menos lo cambian. Como el código está formateado a mano,
+#    Prettier igual reacomoda algunas cosas la primera vez que toca un archivo (imports
+#    agrupados en una línea, listas de argumentos largas). Revisar ese diff antes de commitear.
+
+# El código usa comillas simples en TS/TSX. Sin esto, Prettier pasaría todas a dobles.
+singleQuote: true
+
+# 110 es el ancho con el que menos líneas cambian: con 100 o 120 cambian más.
+printWidth: 110
+
+# Conviven archivos con finales de línea CRLF y LF (git los convierte al hacer checkout en
+# Windows). "auto" respeta el que ya tiene cada archivo; con el valor por defecto ("lf") un
+# archivo CRLF aparecería cambiado de punta a punta.
+endOfLine: auto

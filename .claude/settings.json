@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_response.filePath // .tool_input.file_path' | { read -r f; f=${f//\\\\//}; case \"$f\" in */entrega-1-lst/frontend/node_modules/*) ;; */entrega-1-lst/frontend/*) cd frontend && npx --yes prettier --write --ignore-unknown \"$f\";; esac; } >/dev/null 2>&1 || true",
+            "timeout": 60,
+            "statusMessage": "Formateando frontend con Prettier..."
+          }
+        ]
+      }
+    ]
+  }
+}

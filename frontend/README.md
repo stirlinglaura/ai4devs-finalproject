@@ -1,6 +1,6 @@
 # RaízA3 — frontend (React + TypeScript + Vite)
 
-La interfaz de RaízA3. Habla con el backend Java (`../backend-java`) por HTTP; no tiene
+La interfaz de RaízA3. Habla con el backend Java ([`../backend`](../backend)) por HTTP; no tiene
 lógica de negocio propia: **todas las reglas del método A3 viven en el dominio del backend.**
 
 ## Arrancar
@@ -74,6 +74,23 @@ como lista completa (`PUT`), no con altas y bajas individuales. Es más tráfico
 desaparece toda una familia de errores de sincronización. Consecuencia a tener presente: al
 reemplazar la lista, el dominio regenera los ids de los hijos; por eso la pantalla siempre
 vuelve a dibujarse con lo que respondió el servidor y nunca con estado local adivinado.
+
+## Formato
+
+El formato lo define [`.prettierrc`](.prettierrc) (comillas simples, ancho 110, finales de
+línea respetados), y [`.prettierignore`](.prettierignore) deja fuera `src/index.css`, que
+está escrito a mano en formato compacto. Hoy no hay un script de npm que lo aplique: lo
+aplica el hook de Claude Code sobre cada archivo que Claude edita. Para aplicarlo a mano a un
+archivo:
+
+```powershell
+npx prettier --write src/a3/Analisis.tsx
+```
+
+⚠️ El código existente está formateado a mano, así que la primera vez que Prettier toca un
+archivo también reacomoda cosas que no se editaron (imports agrupados en una línea, listas de
+argumentos largas). Conviene commitear ese reformateo aparte del cambio real, para que el
+diff del cambio se pueda leer.
 
 ## Lo que falta
 
