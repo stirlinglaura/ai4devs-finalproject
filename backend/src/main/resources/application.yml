@@ -32,6 +32,8 @@ raiza3:
     vigencia-segundos: 28800   # 8 horas: una jornada de trabajo
   coach:
     # Tope de revisiones por equipo por día. Cada revisión cuesta plata.
+    # ⏳ ENTREGA 2 (T-14): se reemplaza por un límite por usuario y por minuto más un presupuesto
+    #    mensual, que es lo decidido (ver el puerto LimitadorUso).
     cupo-diario-por-equipo: 30
 
 logging:

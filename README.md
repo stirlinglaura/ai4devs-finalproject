@@ -813,7 +813,7 @@ private List<String> validarListoParaAnalisis() {
 
 #### Decisiones de arquitectura (ADRs)
 
-Cada ADR tiene su archivo en `docs/adr/`. Resumen:
+Los ADR 012 en adelante tienen su archivo en [`docs/adr/`](docs/adr/). Los 001 a 011 están documentados en esta tabla y quedan pendientes de pasar a archivo. Resumen:
 
 | ADR | Decisión | Alternativa descartada | Motivo |
 |---|---|---|---|

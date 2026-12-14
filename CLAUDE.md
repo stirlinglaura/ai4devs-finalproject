@@ -127,8 +127,9 @@ Spring ni JPA) → `aplicacion` (casos de uso + **puertos** + DTOs) → `infraes
   `ProveedorLlmSimulado`. El modo demo sin API key no se recorta: garantiza la demo y los
   tests sin red ni costo.
 - **Pipeline del coach** (`RevisarSeccion`): caché por hash del contenido (si la sección no
-  cambió, devuelve la revisión anterior **sin consumir cupo**) → cupo diario por equipo
-  (`LimitadorUso` → `LimiteDeUsoExcedido`) → plantilla vigente de la sección (`resources/prompts/<seccion>.vN.st`,
+  cambió, devuelve la revisión anterior **sin consumir cupo**) → límite de uso
+  (`LimitadorUso` → `LimiteDeUsoExcedido`; hoy es un cupo diario por equipo, y lo decidido es
+  por usuario y por minuto más presupuesto mensual: ⏳ T-14) → plantilla vigente de la sección (`resources/prompts/<seccion>.vN.st`,
   versionada como archivo, ADR-006: cambiar un prompt es crear `v2`, no editar `v1`, porque las
   revisiones guardadas registran qué versión usaron) → **enmascarar
   datos personales** (`coach/infraestructura/privacidad/EnmascaradorDatosPersonales`, regex:
