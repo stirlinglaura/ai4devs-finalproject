@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
  *    mostrar el panel (vacío) y para fijar el contrato desde ahora.
  */
 @RestController
-@RequestMapping("/api/informes/{informeId}/similares")
+@RequestMapping("/api/informes/{id}/similares")
 public class SimilaresController {
 
     @GetMapping
-    public List<UUID> similares(@PathVariable UUID informeId) {
+    public List<UUID> similares(@PathVariable("id") UUID informeId) {
         // TODO entrega 3 (P3): caso de uso BuscarSimilares, filtrando SIEMPRE por equipo.
         return List.of();
     }

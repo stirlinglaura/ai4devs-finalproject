@@ -23,7 +23,7 @@ import uy.raiza3.informes.Seccion;
  *    una revisión válida después del reintento.
  */
 @RestController
-@RequestMapping("/api/informes/{informeId}/secciones/{seccion}/revisiones")
+@RequestMapping("/api/informes/{id}/secciones/{seccion}/revisiones")
 public class CoachController {
 
     private final RevisarSeccion revisarSeccion;
@@ -34,7 +34,7 @@ public class CoachController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public RespuestaRevision revisar(@PathVariable UUID informeId, @PathVariable Seccion seccion) {
+    public RespuestaRevision revisar(@PathVariable("id") UUID informeId, @PathVariable Seccion seccion) {
         return revisarSeccion.ejecutar(informeId, seccion);
     }
 }
