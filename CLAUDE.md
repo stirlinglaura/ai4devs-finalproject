@@ -64,6 +64,20 @@ Si el backend está en otro puerto: `$env:RAIZA3_API="http://localhost:8081"` an
 binario nativo de Rollup (`@rollup/rollup-win32-x64-msvc`). `npm run typecheck` sí corre y
 pasa — usarlo como verificación. No hay tests de frontend todavía.
 
+### Base de datos — desde la raíz
+
+```powershell
+Copy-Item .env.example .env     # una sola vez; .env está en .gitignore
+docker compose up -d            # PostgreSQL 16 + pgvector en localhost:5432
+docker compose down             # apaga y conserva los datos (volumen raiza3_raiza3-pgdata)
+docker compose down -v          # apaga y BORRA los datos
+```
+
+Requiere Docker Desktop abierto. El perfil `demo` no usa la base: el backend la usa desde T-04
+(⏳ entrega 2). `docker compose` lee `.env` solo; Spring no: sus variables van en la terminal o
+en la configuración de ejecución. No definir `RAIZA3_JWT_SECRETO` vacía: Spring toma `""` en
+lugar del valor por defecto y la app no arranca.
+
 ### Contrato de la API
 
 ```powershell

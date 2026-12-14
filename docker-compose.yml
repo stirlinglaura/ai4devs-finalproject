@@ -1,0 +1,47 @@
+# Infraestructura local de RaízA3: solo la base de datos.
+#
+# Uso (desde la raíz del repositorio):
+#   cp .env.example .env        # una sola vez
+#   docker compose up -d        # levanta PostgreSQL con pgvector en localhost:5432
+#   docker compose down         # la apaga; los datos quedan en el volumen
+#   docker compose down -v      # la apaga Y BORRA los datos (vuelve a empezar de cero)
+#
+# 📘 ¿Por qué solo la base y no también el backend? Porque en desarrollo el backend y el frontend
+#    corren con `mvn` y `npm run dev`, que recargan al instante cada cambio. Meterlos en contenedores
+#    haría cada cambio más lento. El contenedor con todo junto es el Dockerfile de producción (T-03).
+#
+# 📘 El perfil `demo` NO necesita esta base: usa adaptadores en memoria. La base la usa el backend
+#    cuando se activen JPA y Flyway (⏳ T-04, entrega 2).
+
+# 📘 Nombre fijo del proyecto: sin esto, Docker usa el nombre de la carpeta, y el mismo repositorio
+#    clonado en otra carpeta crearía otro volumen (y "perdería" los datos sin borrarlos).
+name: raiza3
+
+services:
+  db:
+    # 📘 PostgreSQL 16 con la extensión pgvector ya instalada (ADR-002). Instalada no es lo mismo
+    #    que activada: la activa la migración de P3 con CREATE EXTENSION vector.
+    image: pgvector/pgvector:pg16
+    environment:
+      # 📘 Mismos nombres que lee el backend (application.yml): una sola fuente de verdad en .env.
+      POSTGRES_DB: raiza3
+      POSTGRES_USER: ${RAIZA3_DB_USER:-raiza3}
+      # 🔒 Sin valor por defecto a propósito: si falta, `docker compose up` falla con este mensaje
+      #    en vez de arrancar una base con una contraseña que nadie eligió.
+      POSTGRES_PASSWORD: ${RAIZA3_DB_PASSWORD:?Falta RAIZA3_DB_PASSWORD. Copiá .env.example a .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      # 📘 Volumen con nombre (no una carpeta del repo): Docker lo administra, sobrevive a
+      #    `docker compose down` y no hay que acordarse de ignorarlo en git.
+      - raiza3-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # 📘 "Arrancó el contenedor" no es "la base acepta conexiones". pg_isready pregunta lo segundo,
+      #    y así `docker compose up --wait` (o el CI) espera a que la base esté lista de verdad.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  raiza3-pgdata:

@@ -517,7 +517,7 @@ flowchart LR
 | Maven | 3.9 o superior | Backend. El repositorio no trae wrapper (`mvnw`): se usa el `mvn` instalado |
 | Node.js | 20 o superior | Frontend |
 | Python + PyYAML | 3.x | Solo para `openspec/verificar.py` |
-| Docker y Docker Compose | Versión reciente | ⏳ Entrega 2: PostgreSQL con pgvector. El perfil `demo` no lo necesita |
+| Docker y Docker Compose | Versión reciente | PostgreSQL con pgvector (`docker-compose.yml`). El perfil `demo` no lo necesita |
 
 #### Pasos
 
@@ -540,7 +540,7 @@ npm run dev
 
 En PowerShell, las comillas de `"-Dspring-boot.run.profiles=demo"` son necesarias: sin ellas, el argumento se parte en el primer punto. Si el backend corre en otro puerto, definir `RAIZA3_API` antes de `npm run dev` (por ejemplo, `RAIZA3_API=http://localhost:8081`).
 
-⏳ **Entrega 2:** `cp .env.example .env` y `docker compose up -d` para levantar PostgreSQL con pgvector, cuando el backend pase de los adaptadores en memoria a JPA y Flyway (T-01, T-04).
+**Base de datos (opcional por ahora):** `cp .env.example .env` y `docker compose up -d` levantan PostgreSQL 16 con pgvector en `localhost:5432`. `docker compose down` la apaga y conserva los datos; `docker compose down -v` también los borra. ⏳ El backend la empieza a usar cuando pase de los adaptadores en memoria a JPA y Flyway (T-04, entrega 2).
 
 #### Datos del perfil `demo`
 
@@ -567,8 +567,10 @@ Autor y facilitador son personas distintas porque nadie facilita su propio A3: p
 |---|---|---|
 | `RAIZA3_JWT_SECRETO` | Clave para firmar los tokens. Tiene un valor por defecto que **solo sirve para desarrollo local**; en producción es obligatoria | ✅ La lee `application.yml` |
 | `RAIZA3_API` | URL del backend para el proxy de Vite. Por defecto, `http://localhost:8080` | ✅ La lee `frontend/vite.config.ts` |
-| `RAIZA3_DB_URL`, `RAIZA3_DB_USER`, `RAIZA3_DB_PASSWORD` | Conexión a PostgreSQL | ⏳ Entrega 2: ya están nombradas en el bloque comentado de `application.yml` |
+| `RAIZA3_DB_URL`, `RAIZA3_DB_USER`, `RAIZA3_DB_PASSWORD` | Conexión a PostgreSQL | ✅ Usuario y contraseña los lee `docker-compose.yml` · ⏳ el backend, desde T-04 (ya están en el bloque comentado de `application.yml`) |
 | API key y presupuesto del proveedor de IA | Para el coach real | ⏳ Entrega 2: los nombres se fijan con el adaptador de Spring AI |
+
+Todas están, con su explicación, en `.env.example`. `docker compose` lee `.env` solo; el backend no: sus variables se definen en la terminal o en la configuración de ejecución del IDE.
 
 #### Ejecutar los tests y las verificaciones
 
