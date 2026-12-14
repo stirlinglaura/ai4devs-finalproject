@@ -85,14 +85,41 @@ El MVP incluye **seis plantillas de ejemplo** de distintos rubros y funciona en 
 | **Rubros** | Presets de Software · Industria y agro · Gestión, servicios y sistemas de gestión. Se elige por equipo |
 | **Tipos de A3** | Mejora · No conformidad (acción correctiva de un sistema de gestión ISO) |
 | **Arquitectura** | Monolito modular · Clean Architecture (hexagonal) · DDD con 4 módulos: Identidad, Informes A3, Coach IA y Conocimiento. Límites entre módulos verificados con Spring Modulith |
-| **Backend** | Java 21 · Spring Boot 3 · Spring Data JPA · Spring Security (JWT) · Flyway |
-| **IA** | Spring AI detrás de un puerto propio (`ProveedorLlm`) con adaptador real y adaptador simulado · prompts versionados con contexto de rubro · salida JSON validada con esquema |
-| **Base de datos** | PostgreSQL + pgvector |
-| **Frontend** | React · TypeScript · Vite · MUI · React Query |
-| **Tests** | JUnit 5 · AssertJ · Mockito · Testcontainers (PostgreSQL + pgvector) · JaCoCo · Vitest · Testing Library · Playwright · **set de evaluación del coach** con casos de los 3 rubros |
-| **CI/CD** | GitHub Actions con gates de tests y cobertura |
+| **Stack** | Java 21 + Spring Boot · React + TypeScript · PostgreSQL + pgvector · Spring AI. Detalle por capa en [Stack tecnológico](#stack-tecnológico) |
 | **Uso de IA en el desarrollo** | Especificación, arquitectura, código y tests asistidos por IA, documentados en `prompts.md` |
 | **Estado** | MVP en desarrollo |
+
+#### Stack tecnológico
+
+La columna **Estado** distingue lo que ya está en el repositorio de lo que se incorpora en las entregas siguientes.
+
+✅ En el código · ⏳ Entrega 2 (21 de enero de 2027) · 📋 Entrega final (5 de febrero de 2027)
+
+| Capa | Tecnología | Versión | Para qué | Estado |
+|---|---|---|---|---|
+| **Backend** | Java | 21 (LTS) | Lenguaje del backend: records para value objects y DTOs | ✅ |
+| | Spring Boot (web, validation) | 3.3.6 | API REST y validación de forma de los DTO con `@Valid` | ✅ |
+| | Spring Modulith | 1.2.6 | Verifica con un test los límites entre módulos y publica eventos de dominio (ADR-001) | ✅ |
+| | Spring Data JPA + Flyway | La que gestiona Spring Boot | Persistencia y migraciones versionadas. Hoy los adaptadores son en memoria | ⏳ |
+| | Spring Security + JWT · BCrypt · Bucket4j | La que gestiona Spring Boot | Autenticación, contraseñas y límite de intentos de login. Hoy hay un filtro `Bearer` propio | ⏳ |
+| **Base de datos** | PostgreSQL + pgvector | 16 | Datos y embeddings en una sola base (ADR-002) | ⏳ |
+| **IA** | Puerto `ProveedorLlm` + `ProveedorLlmSimulado` | — | Coach sin API key ni red: garantiza la demo y los tests (ADR-003) | ✅ |
+| | Spring AI | — | Adaptador real del proveedor de IA, detrás del mismo puerto | ⏳ |
+| | Prompts versionados + esquema JSON | `v1` | Prompts como archivos `.st` con contexto de rubro (ADR-006) y salida validada contra un esquema (ADR-005) | ✅ |
+| **Frontend** | React + TypeScript | 18.3 · 5.6 | Interfaz y tipos espejo de los DTO | ✅ |
+| | Vite | 6 | Servidor de desarrollo y build | ✅ |
+| | TanStack React Query | 5 | Caché del servidor y guardado con la `version` leída (control de concurrencia) | ✅ |
+| | React Router | 6 | Navegación entre pantallas | ✅ |
+| | CSS propio (`src/index.css`) | — | Estilos sin dependencias; vista de impresión con `@media print` (ADR-008). Reemplaza a MUI: las pantallas del MVP ya estaban hechas y migrarlas no agregaba funcionalidad (ADR-012) | ✅ |
+| **Contrato de la API** | OpenAPI 3 + `openspec/verificar.py` | 3.0 | Contrato HTTP y un verificador que lo compara con las rutas de los controladores | ✅ |
+| **Tests** | JUnit 5 · AssertJ · Mockito · Spring Modulith test | Las que gestiona Spring Boot | Dominio, casos de uso y arquitectura (39 tests) | ✅ |
+| | Testcontainers · JaCoCo | — | Integración con PostgreSQL + pgvector real y cobertura | ⏳ |
+| | Vitest + Testing Library | — | Componentes del frontend | ⏳ |
+| | Playwright · set de evaluación del coach | — | E2E de la autora y del facilitador; casos del coach en los 3 rubros | 📋 |
+| | k6 · Lighthouse | — | Medición de latencia, throughput y performance del frontend | 📋 |
+| **CI/CD** | GitHub Actions · gitleaks · Dependabot | — | Build, tests y cobertura como gate; escaneo de secretos y dependencias | ⏳ |
+| **Despliegue** | Docker multi-etapa | — | Una sola imagen: Spring Boot sirve el frontend (ADR-009) | ⏳ |
+| | Hosting de contenedores con capa gratuita | — | Proveedor a elegir y documentar en un ADR durante la entrega 2 | ⏳ |
 
 #### Módulos
 
@@ -118,6 +145,7 @@ El MVP incluye **seis plantillas de ejemplo** de distintos rubros y funciona en 
 | 009 | Un solo contenedor: el frontend se sirve desde Spring Boot |
 | 010 | **Rubros como datos de configuración** (categorías, plantillas y contexto del coach), no como código: agregar un rubro no requiere programar |
 | 011 | **Un solo agregado para los dos tipos de A3**: la No conformidad agrega campos y reglas, no un modelo aparte |
+| 012 | **Estilos con CSS propio** en lugar de MUI: las pantallas del MVP ya estaban hechas con CSS propio, y migrarlas no agregaba funcionalidad. Reemplaza la elección de MUI de la entrega 1 |
 
 #### 🔒 Seguridad robusta
 

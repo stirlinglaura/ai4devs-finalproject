@@ -23,7 +23,7 @@ flowchart TB
     usuario([Usuario])
 
     subgraph app [Contenedor de la aplicación - un solo despliegue]
-        spa[Frontend SPA<br/>React + TypeScript + Vite<br/>MUI · React Query]
+        spa[Frontend SPA<br/>React + TypeScript + Vite<br/>CSS propio · React Query]
         api[Backend<br/>Spring Boot 3 · Java 21<br/>Monolito modular]
     end
 
@@ -213,7 +213,7 @@ private List<String> validarListoParaAnalisis() {
 | Elemento | Decisión |
 |---|---|
 | Estado del servidor | **React Query**: caché, reintentos y guardado automático con *debounce* |
-| Componentes | **MUI**, para no invertir horas en diseño visual |
+| Componentes | **CSS propio** (`src/index.css`), sin librería de componentes (ADR-012) |
 | Rutas | React Router, con carga diferida por ruta |
 | Formularios | React Hook Form + validación equivalente a la del backend |
 | Errores | Las respuestas `problem+json` se traducen en mensajes por campo o por sección |
@@ -235,6 +235,7 @@ Cada ADR tiene su archivo en `docs/adr/`. Resumen:
 | 009 | Un solo contenedor (frontend servido por Spring Boot) | Frontend y backend desplegados por separado | Un despliegue · sin CORS entre dominios · capa gratuita |
 | 010 | Rubros como archivos de configuración | Rubros programados en el código, o tablas editables | Agregar un rubro no requiere programar · se versionan y revisan por PR · no hace falta pantalla de administración en el MVP |
 | 011 | Un solo agregado para Mejora y No conformidad | Dos agregados separados | El método y las 7 secciones son los mismos · la No conformidad solo agrega datos y reglas |
+| 012 | Estilos con CSS propio (reemplaza la elección de MUI de la entrega 1) | MUI | Las pantallas del MVP ya estaban hechas: migrarlas costaba horas sin agregar funcionalidad · cero dependencias de estilos · control directo de la vista de impresión (ADR-008) |
 
 ## 2.3. Descripción de alto nivel del proyecto y estructura de ficheros
 
@@ -290,7 +291,7 @@ raiza3/
 │       └── print/                   # Vista de impresión
 ├── e2e/                             # Playwright
 ├── docs/
-│   ├── adr/                         # ADR-001 ... ADR-011
+│   ├── adr/                         # ADR-001 ... ADR-012
 │   └── diagramas/
 ├── .github/workflows/               # ci.yml, evaluacion-coach.yml, deploy.yml
 ├── docker-compose.yml               # PostgreSQL + pgvector para desarrollo
