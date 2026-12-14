@@ -6,8 +6,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import uy.raiza3.compartido.dominio.DatosDemo;
+
 import uy.raiza3.compartido.dominio.Rubro;
+import uy.raiza3.compartido.dominio.auxiliares.DatosDemo;
 import uy.raiza3.identidad.aplicacion.puertos.HasheadorPassword;
 import uy.raiza3.identidad.aplicacion.puertos.RepositorioEquipos;
 import uy.raiza3.identidad.aplicacion.puertos.RepositorioUsuarios;

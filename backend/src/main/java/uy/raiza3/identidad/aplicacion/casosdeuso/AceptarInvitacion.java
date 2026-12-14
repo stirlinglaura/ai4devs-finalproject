@@ -1,8 +1,9 @@
 package uy.raiza3.identidad.aplicacion.casosdeuso;
 
 import org.springframework.stereotype.Service;
-import uy.raiza3.compartido.dominio.NoEncontrado;
+
 import uy.raiza3.compartido.dominio.ReglaA3Incumplida;
+import uy.raiza3.compartido.dominio.excepciones.NoEncontrado;
 import uy.raiza3.identidad.aplicacion.dto.DtosIdentidad.RespuestaEquipo;
 import uy.raiza3.identidad.aplicacion.puertos.RepositorioEquipos;
 import uy.raiza3.identidad.aplicacion.puertos.RepositorioInvitaciones;

@@ -1,16 +1,27 @@
 # RaízA3 — backend (Spring Boot 3 · Java 21)
 
-Monolito modular con **Clean Architecture (hexagonal)** y **DDD**, según la sección 2 de
-`entrega-1-lst/docs/entrega-1/2-arquitectura-del-sistema.md`.
+Monolito modular con **Clean Architecture (hexagonal)** y **DDD**, según la sección 2 de la
+documentación: [`docs/entrega-1/2-arquitectura-del-sistema.md`](../docs/entrega-1/2-arquitectura-del-sistema.md).
 
 ## Comandos
 
 ```powershell
 mvn test                          # 39 tests, sin red ni base de datos
-mvn spring-boot:run -Dspring-boot.run.profiles=demo
+mvn spring-boot:run "-Dspring-boot.run.profiles=demo"
 mvn test -Dtest=ArquitecturaTest  # solo la verificación de límites entre módulos
 mvn test -Dtest=InformeA3Test     # solo las reglas del método A3
+mvn test '-Dtest=InformeA3Test$HaciaAnalisis#nombreDelMetodo'   # un solo caso
 ```
+
+📘 Dos detalles de esos comandos que no son caprichos:
+
+- **Las comillas en PowerShell.** Sin ellas, PowerShell parte `-Dspring-boot.run.profiles=demo`
+  en el primer punto y Maven recibe dos argumentos sin sentido. En el último van comillas
+  simples para que PowerShell no tome `$HaciaAnalisis` como una variable.
+- **El `$HaciaAnalisis`.** `InformeA3Test` agrupa sus casos en clases `@Nested` (`Creacion`,
+  `HaciaAnalisis`, `HaciaImplementacion`, `FacilitadorYCierre`, `OtrasReglas`). Si se pide
+  `InformeA3Test#metodo` sin el grupo, Maven no encuentra el método, corre **0 tests y dice
+  `BUILD SUCCESS`**: parece que pasó y no se probó nada.
 
 La app arranca en http://localhost:8080 sin PostgreSQL y sin API key: los adaptadores de
 persistencia son en memoria y el proveedor de LLM es el simulado (ADR-003).
@@ -66,15 +77,3 @@ encontró un problema real durante la construcción: el puerto `UsuarioActual` e
 | Módulo conocimiento con pgvector | ⏳ entrega 3 (P3) |
 
 Los `⏳ ENTREGA 2` están marcados en el código, en el lugar exacto donde va cada cosa.
-
-## Pendiente de orden en el repositorio
-
-El documento de arquitectura llama `backend/` a esta carpeta, pero ese nombre lo ocupa el
-prototipo .NET. Cuando VS Code suelte sus handles sobre esa carpeta (cerrando la solución de C#):
-
-```powershell
-Rename-Item backend backend-dotnet-prototipo
-Rename-Item backend-java backend
-```
-
-No hay nada que ajustar después: el `pom.xml` no referencia rutas de afuera.

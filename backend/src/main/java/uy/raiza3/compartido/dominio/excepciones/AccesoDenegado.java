@@ -1,4 +1,4 @@
-package uy.raiza3.compartido.dominio;
+package uy.raiza3.compartido.dominio.excepciones;
 
 /**
  * El usuario está autenticado pero no tiene permiso sobre ESTE objeto.

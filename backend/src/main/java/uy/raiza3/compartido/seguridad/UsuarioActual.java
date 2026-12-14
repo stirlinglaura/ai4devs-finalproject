@@ -27,7 +27,7 @@ public interface UsuarioActual {
 
     /**
      * @return el id del usuario autenticado
-     * @throws uy.raiza3.compartido.dominio.AccesoDenegado si no hay nadie autenticado
+     * @throws uy.raiza3.compartido.dominio.excepciones.AccesoDenegado si no hay nadie autenticado
      */
     UUID idODenegar();
 }

@@ -1,7 +1,8 @@
 package uy.raiza3.identidad.aplicacion.casosdeuso;
 
 import org.springframework.stereotype.Service;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
+
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
 import uy.raiza3.identidad.aplicacion.dto.DtosIdentidad.PedidoLogin;
 import uy.raiza3.identidad.aplicacion.dto.DtosIdentidad.RespuestaLogin;
 import uy.raiza3.identidad.aplicacion.puertos.GeneradorToken;

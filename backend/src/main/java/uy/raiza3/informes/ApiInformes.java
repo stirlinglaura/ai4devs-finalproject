@@ -20,8 +20,8 @@ public interface ApiInformes {
      * Devuelve el contenido de una sección, ya verificando que el usuario sea miembro del
      * equipo dueño del informe.
      *
-     * @throws uy.raiza3.compartido.dominio.NoEncontrado  si el informe no existe
-     * @throws uy.raiza3.compartido.dominio.AccesoDenegado si el usuario no es del equipo
+     * @throws uy.raiza3.compartido.dominio.excepciones.NoEncontrado  si el informe no existe
+     * @throws uy.raiza3.compartido.dominio.excepciones.AccesoDenegado si el usuario no es del equipo
      */
     ContenidoSeccion leerSeccion(UUID informeId, Seccion seccion, UUID usuarioId);
 

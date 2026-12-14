@@ -92,7 +92,7 @@ public class RevisarSeccion {
         // 3. El cupo se controla DESPUÉS del caché: devolver algo ya calculado no cuesta nada,
         //    así que no tiene sentido negarlo por límite de uso.
         if (!limitador.puedeRevisar(contenido.equipoId())) {
-            throw new uy.raiza3.compartido.dominio.LimiteDeUsoExcedido(
+            throw new uy.raiza3.compartido.dominio.excepciones.LimiteDeUsoExcedido(
                     "Tu equipo agotó las revisiones del coach por hoy. Mañana se renuevan.", 3600);
         }
 

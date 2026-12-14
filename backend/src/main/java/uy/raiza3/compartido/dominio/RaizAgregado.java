@@ -2,6 +2,8 @@ package uy.raiza3.compartido.dominio;
 
 import java.util.UUID;
 
+import uy.raiza3.compartido.dominio.excepciones.ConflictoDeVersion;
+
 /**
  * 📘 CONCEPTO DDD: AGREGADO (aggregate root).
  * Un agregado es un racimo de objetos que se guarda y se modifica como una unidad.

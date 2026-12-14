@@ -11,9 +11,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
+
 import uy.raiza3.compartido.dominio.ReglaA3Incumplida;
 import uy.raiza3.compartido.dominio.Rubro;
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
 
 /**
  * Tests del agregado InformeA3: las reglas del método A3.
@@ -348,7 +349,7 @@ class InformeA3Test {
             informe.incrementarVersion();   // alguien más guardó: ahora está en la versión 1
 
             assertThatThrownBy(() -> informe.verificarVersion(0))
-                    .isInstanceOf(uy.raiza3.compartido.dominio.ConflictoDeVersion.class);
+                    .isInstanceOf(uy.raiza3.compartido.dominio.excepciones.ConflictoDeVersion.class);
         }
 
         @Test

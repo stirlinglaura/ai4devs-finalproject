@@ -9,11 +9,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
+
 import uy.raiza3.compartido.dominio.Limites;
 import uy.raiza3.compartido.dominio.RaizAgregado;
 import uy.raiza3.compartido.dominio.ReglaA3Incumplida;
 import uy.raiza3.compartido.dominio.Rubro;
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
 import uy.raiza3.informes.Seccion;
 
 /**

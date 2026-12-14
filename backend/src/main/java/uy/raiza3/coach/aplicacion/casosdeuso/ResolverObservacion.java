@@ -7,8 +7,8 @@ import uy.raiza3.coach.aplicacion.puertos.RepositorioRevisiones;
 import uy.raiza3.coach.dominio.EstadoObservacion;
 import uy.raiza3.coach.dominio.Observacion;
 import uy.raiza3.coach.dominio.RevisionCoach;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
-import uy.raiza3.compartido.dominio.NoEncontrado;
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
+import uy.raiza3.compartido.dominio.excepciones.NoEncontrado;
 import uy.raiza3.compartido.seguridad.UsuarioActual;
 import uy.raiza3.informes.ApiInformes;
 

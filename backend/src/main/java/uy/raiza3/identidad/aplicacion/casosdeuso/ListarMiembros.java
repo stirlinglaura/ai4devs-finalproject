@@ -3,7 +3,8 @@ package uy.raiza3.identidad.aplicacion.casosdeuso;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
+
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
 import uy.raiza3.compartido.seguridad.UsuarioActual;
 import uy.raiza3.identidad.aplicacion.dto.DtosIdentidad.RespuestaMiembro;
 import uy.raiza3.identidad.aplicacion.puertos.RepositorioEquipos;

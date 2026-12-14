@@ -9,11 +9,12 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
-import uy.raiza3.compartido.dominio.ConflictoDeVersion;
-import uy.raiza3.compartido.dominio.LimiteDeUsoExcedido;
-import uy.raiza3.compartido.dominio.NoEncontrado;
+
 import uy.raiza3.compartido.dominio.ReglaA3Incumplida;
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
+import uy.raiza3.compartido.dominio.excepciones.ConflictoDeVersion;
+import uy.raiza3.compartido.dominio.excepciones.LimiteDeUsoExcedido;
+import uy.raiza3.compartido.dominio.excepciones.NoEncontrado;
 
 /**
  * Traduce los errores del dominio a respuestas HTTP con Problem Details (RFC 9457).

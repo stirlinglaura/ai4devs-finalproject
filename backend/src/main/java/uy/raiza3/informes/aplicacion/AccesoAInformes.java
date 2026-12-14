@@ -2,8 +2,9 @@ package uy.raiza3.informes.aplicacion;
 
 import java.util.UUID;
 import org.springframework.stereotype.Component;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
-import uy.raiza3.compartido.dominio.NoEncontrado;
+
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
+import uy.raiza3.compartido.dominio.excepciones.NoEncontrado;
 import uy.raiza3.identidad.ApiIdentidad;
 import uy.raiza3.informes.aplicacion.puertos.PublicadorEventos;
 import uy.raiza3.informes.aplicacion.puertos.RepositorioInformes;

@@ -1,4 +1,4 @@
-package uy.raiza3.compartido.dominio;
+package uy.raiza3.compartido.dominio.auxiliares;
 
 import java.util.UUID;
 

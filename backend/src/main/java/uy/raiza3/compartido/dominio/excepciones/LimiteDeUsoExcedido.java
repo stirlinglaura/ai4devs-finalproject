@@ -1,4 +1,4 @@
-package uy.raiza3.compartido.dominio;
+package uy.raiza3.compartido.dominio.excepciones;
 
 /**
  * El equipo agotó su cupo de revisiones del coach. La web lo traduce a 429 Too Many Requests.

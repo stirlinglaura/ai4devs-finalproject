@@ -2,7 +2,8 @@ package uy.raiza3.identidad.infraestructura.seguridad;
 
 import java.util.UUID;
 import org.springframework.stereotype.Component;
-import uy.raiza3.compartido.dominio.AccesoDenegado;
+
+import uy.raiza3.compartido.dominio.excepciones.AccesoDenegado;
 import uy.raiza3.compartido.seguridad.UsuarioActual;
 
 /**
