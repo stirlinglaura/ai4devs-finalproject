@@ -146,6 +146,7 @@ La columna **Estado** distingue lo que ya está en el repositorio de lo que se i
 | 010 | **Rubros como datos de configuración** (categorías, plantillas y contexto del coach), no como código: agregar un rubro no requiere programar |
 | 011 | **Un solo agregado para los dos tipos de A3**: la No conformidad agrega campos y reglas, no un modelo aparte |
 | 012 | **Estilos con CSS propio** en lugar de MUI: las pantallas del MVP ya estaban hechas con CSS propio, y migrarlas no agregaba funcionalidad. Reemplaza la elección de MUI de la entrega 1 |
+| 013 | **Frontend sin React Hook Form ni carga diferida por ruta**: no se usan por ahora. Los formularios usan estado de React y no copian las reglas del backend; con 5 rutas, dividir el bundle no tiene ganancia medible. Se incorporan si hacen falta |
 
 #### 🔒 Seguridad robusta
 
@@ -175,7 +176,7 @@ La columna **Estado** distingue lo que ya está en el repositorio de lo que se i
 - **Embeddings asíncronos** (P3): se generan al guardar un A3, en segundo plano, sin bloquear al usuario. Se usa un índice HNSW en pgvector para la búsqueda de similares.
 - **Latencia objetivo del resto de la API:** p95 < 300 ms en lectura y edición de A3, medida con pruebas de carga livianas (k6).
 - **Throughput objetivo:** ≥ 20 requests/segundo sostenidas en endpoints sin IA (a validar con k6).
-- **Frontend liviano:** carga diferida de rutas, guardado automático con React Query y Lighthouse Performance ≥ 85.
+- **Frontend liviano:** guardado automático con React Query y Lighthouse Performance ≥ 85. Las rutas se cargan sin división del bundle por ahora (ADR-013).
 - **Costo de operación objetivo: USD 5–15/mes** para el uso de la demo: modelo económico para el coach, tope de tokens, caché y capas gratuitas de hosting. En modo demo con proveedor simulado, el costo de IA es USD 0.
 
 > Los valores de latencia, throughput y costo son **objetivos**. En la entrega final se reemplazan por los valores **medidos**, con los informes de k6 y Lighthouse y el registro de consumo de tokens como evidencia.

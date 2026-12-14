@@ -214,8 +214,8 @@ private List<String> validarListoParaAnalisis() {
 |---|---|
 | Estado del servidor | **React Query**: caché, reintentos y guardado automático con *debounce* |
 | Componentes | **CSS propio** (`src/index.css`), sin librería de componentes (ADR-012) |
-| Rutas | React Router, con carga diferida por ruta |
-| Formularios | React Hook Form + validación equivalente a la del backend |
+| Rutas | React Router con imports estáticos: 5 pantallas, sin carga diferida (ADR-013) |
+| Formularios | Estado local de React (`useState`); React Hook Form no se usa por ahora. La forma la valida el backend con `@Valid` y las reglas del método las calcula el dominio: el frontend no las copia (ADR-013) |
 | Errores | Las respuestas `problem+json` se traducen en mensajes por campo o por sección |
 
 ### Decisiones de arquitectura (ADRs)
@@ -236,6 +236,7 @@ Cada ADR tiene su archivo en `docs/adr/`. Resumen:
 | 010 | Rubros como archivos de configuración | Rubros programados en el código, o tablas editables | Agregar un rubro no requiere programar · se versionan y revisan por PR · no hace falta pantalla de administración en el MVP |
 | 011 | Un solo agregado para Mejora y No conformidad | Dos agregados separados | El método y las 7 secciones son los mismos · la No conformidad solo agrega datos y reglas |
 | 012 | Estilos con CSS propio (reemplaza la elección de MUI de la entrega 1) | MUI | Las pantallas del MVP ya estaban hechas: migrarlas costaba horas sin agregar funcionalidad · cero dependencias de estilos · control directo de la vista de impresión (ADR-008) |
+| 013 | Formularios con estado de React y rutas con imports estáticos (reemplaza React Hook Form y la carga diferida de la entrega 1) | React Hook Form con validación equivalente a la del backend · carga diferida por ruta | No se usan por ahora, y la documentación no promete dependencias que el código no tiene · copiar la validación en el frontend haría que las dos copias se separaran: la forma la valida el backend (`@Valid`) y las reglas del método las calcula el dominio · con 5 rutas el bundle es chico · se incorporan si hacen falta (por ejemplo, carga diferida si Lighthouse queda por debajo de 85) |
 
 ## 2.3. Descripción de alto nivel del proyecto y estructura de ficheros
 
@@ -291,7 +292,7 @@ raiza3/
 │       └── print/                   # Vista de impresión
 ├── e2e/                             # Playwright
 ├── docs/
-│   ├── adr/                         # ADR-001 ... ADR-012
+│   ├── adr/                         # ADR-001 ... ADR-013
 │   └── diagramas/
 ├── .github/workflows/               # ci.yml, evaluacion-coach.yml, deploy.yml
 ├── docker-compose.yml               # PostgreSQL + pgvector para desarrollo
