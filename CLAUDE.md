@@ -84,8 +84,8 @@ lugar del valor por defecto y la app no arranca.
 python openspec/verificar.py    # valida el YAML y lo compara con los controladores (usa PyYAML)
 ```
 
-El verificador compara **solo rutas**: no detecta diferencias de método HTTP, parámetros ni
-esquemas. `make api-diff` no sirve todavía: pide `/v3/api-docs`, pero `springdoc` no está en el
+El verificador compara **método HTTP + ruta, con el nombre exacto de cada parámetro de ruta**.
+No compara parámetros de query ni esquemas (DTOs). `make api-diff` no sirve todavía: pide `/v3/api-docs`, pero `springdoc` no está en el
 `pom.xml` (y la receta tampoco compara nada, solo descarga).
 
 ### Hook de formato

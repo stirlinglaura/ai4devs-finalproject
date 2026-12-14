@@ -32,12 +32,18 @@ python openspec/verificar.py    # o: make openspec-check
 ```
 
 Necesita PyYAML (`python -m pip install pyyaml`). Hace tres chequeos: que el YAML parsee, que
-no haya `$ref` rotos ni `operationId` duplicados o faltantes, y que las rutas del contrato sean
-exactamente las de los `@RequestMapping` de los controladores. Ese último es el desvío más
+no haya `$ref` rotos ni `operationId` duplicados o faltantes, y que las operaciones del contrato
+(método HTTP + ruta, con el nombre exacto de cada parámetro) sean exactamente las de los
+controladores. Ese último es el desvío más
 fácil de cometer (agregar un endpoint y olvidar el contrato) y el más barato de detectar.
 
-⚠️ Compara **solo rutas**. Si un endpoint cambia de método HTTP, de parámetros o de forma del
-cuerpo, el verificador no se entera: eso queda para la comparación con `/v3/api-docs`.
+Cuando algo no coincide, dice **qué**: si falta la operación, si cambió el método (un `PUT` que
+en el código es `POST` daría 405 a quien siga el contrato) o si solo cambió el nombre de un
+parámetro (`{id}` contra `{informeId}`: la misma URL, pero un cliente generado desde el contrato
+usa el nombre).
+
+⚠️ **No compara** parámetros de query ni la forma de los cuerpos (DTOs): eso queda para la
+comparación con `/v3/api-docs`.
 
 ## Comparar el contrato con lo que corre
 

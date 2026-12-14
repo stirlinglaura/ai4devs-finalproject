@@ -346,7 +346,7 @@ mvn test
 cd frontend
 npm run typecheck
 
-# Contrato de la API: valida openapi.yaml y lo compara con las rutas de los controladores
+# Contrato de la API: valida openapi.yaml y lo compara con los controladores (método + ruta + parámetros)
 python openspec/verificar.py
 ```
 

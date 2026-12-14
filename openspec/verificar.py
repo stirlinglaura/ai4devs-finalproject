@@ -4,10 +4,17 @@ Verifica que openspec/openapi.yaml sea valido y que no se haya separado del codi
 Tres chequeos, de mas barato a mas util:
   1. El YAML parsea.
   2. No hay $ref rotos ni operationId duplicados.
-  3. Las rutas del contrato son exactamente las de los @RequestMapping de los controladores.
+  3. Las operaciones del contrato (metodo HTTP + ruta, con el nombre exacto de cada parametro)
+     son exactamente las de los controladores.
 
 El tercero es el que importa: es el desvio mas facil de cometer (agregar un endpoint y olvidar
 el contrato) y el mas barato de detectar.
+
+Por que el metodo y el nombre del parametro tambien cuentan:
+  - Metodo: si el contrato dice PUT y el controlador tiene POST, la ruta "existe" pero quien
+    siga el contrato recibe un 405. Antes este chequeo no lo veia.
+  - Nombre del parametro: para el navegador /x/{id} y /x/{informeId} son la misma URL, pero un
+    cliente generado desde el contrato usa el nombre. Se exige el mismo en los dos lados.
 
 Uso:  python openspec/verificar.py      (o: make openspec-check)
 Sale con codigo 1 si algo no cierra, para poder usarlo en CI.
@@ -32,8 +39,31 @@ problemas = []
 
 
 def normalizar(ruta):
-    """/api/informes/{id} y /api/informes/{informeId} son la misma ruta."""
+    """Forma de la ruta sin nombres de parametros: /api/informes/{id} -> /api/informes/{}.
+
+    Ya no decide si dos rutas coinciden (eso se compara exacto): sirve para EXPLICAR la
+    diferencia. Si dos rutas solo difieren en el nombre de un parametro, se dice eso."""
     return re.sub(r"\{[^}]+\}", "{}", ruta).rstrip("/")
+
+
+def describir_diferencias(de_un_lado, del_otro, este, aquel):
+    """Explica cada operacion (metodo, ruta) de `de_un_lado` que no esta, tal cual, en `del_otro`."""
+    gemelas = {(m, normalizar(r)): r for m, r in del_otro}
+    formas_del_otro = {normalizar(r) for _, r in del_otro}
+    mensajes = []
+    for metodo, ruta in sorted(de_un_lado - del_otro):
+        gemela = gemelas.get((metodo, normalizar(ruta)))
+        if gemela:
+            # La misma operacion con otro nombre de parametro aparece en los dos sentidos de la
+            # comparacion: se informa una sola vez, desde el lado del codigo.
+            if este == "codigo":
+                mensajes.append(f"nombre de parametro distinto: {metodo} {ruta} en el codigo, "
+                                f"{metodo} {gemela} en el contrato")
+        elif normalizar(ruta) in formas_del_otro:
+            mensajes.append(f"metodo distinto: {metodo} {ruta} esta en el {este} y no en el {aquel}")
+        else:
+            mensajes.append(f"esta en el {este} pero falta en el {aquel}: {metodo} {ruta}")
+    return mensajes
 
 
 # ── 1. El YAML parsea ────────────────────────────────────────────────────────────────────────
@@ -71,7 +101,7 @@ for op in sin_id:
 
 # ── 3. El contrato contra los controladores ──────────────────────────────────────────────────
 
-rutas_codigo = set()
+ops_codigo = set()
 archivos = glob.glob(CONTROLADORES, recursive=True)
 for archivo in archivos:
     with open(archivo, encoding="utf-8") as f:
@@ -79,18 +109,16 @@ for archivo in archivos:
     base = re.search(r'@RequestMapping\("([^"]+)"\)', fuente)
     base = base.group(1) if base else ""
     for m in re.finditer(r'@(Get|Post|Put|Patch|Delete)Mapping(?:\("([^"]*)"\))?', fuente):
-        rutas_codigo.add(base + (m.group(2) or ""))
+        ops_codigo.add((m.group(1).upper(), (base + (m.group(2) or "")).rstrip("/")))
 
 if not archivos:
     problemas.append(f"No encontre controladores en {CONTROLADORES}")
 else:
-    en_spec = {normalizar(r) for r in rutas_spec}
-    en_codigo = {normalizar(r) for r in rutas_codigo}
-    for ruta in sorted(en_codigo - en_spec):
-        problemas.append(f"esta en el codigo pero falta en el contrato: {ruta}")
-    for ruta in sorted(en_spec - en_codigo):
-        problemas.append(f"esta en el contrato pero no en el codigo: {ruta}")
-    print(f"Controladores: {len(archivos)} archivos, {len(en_codigo)} rutas.")
+    ops_spec = {(m.upper(), r.rstrip("/")) for r, m, _ in operaciones}
+    problemas += describir_diferencias(ops_codigo, ops_spec, "codigo", "contrato")
+    problemas += describir_diferencias(ops_spec, ops_codigo, "contrato", "codigo")
+    rutas = {r for _, r in ops_codigo}
+    print(f"Controladores: {len(archivos)} archivos, {len(rutas)} rutas, {len(ops_codigo)} operaciones.")
 
 # ── Resultado ────────────────────────────────────────────────────────────────────────────────
 

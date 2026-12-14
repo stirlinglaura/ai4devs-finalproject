@@ -111,7 +111,7 @@ La columna **Estado** distingue lo que ya está en el repositorio de lo que se i
 | | TanStack React Query | 5 | Caché del servidor y guardado con la `version` leída (control de concurrencia) | ✅ |
 | | React Router | 6 | Navegación entre pantallas | ✅ |
 | | CSS propio (`src/index.css`) | — | Estilos sin dependencias; vista de impresión con `@media print` (ADR-008). Reemplaza a MUI: las pantallas del MVP ya estaban hechas y migrarlas no agregaba funcionalidad (ADR-012) | ✅ |
-| **Contrato de la API** | OpenAPI 3 + `openspec/verificar.py` | 3.0 | Contrato HTTP y un verificador que lo compara con las rutas de los controladores | ✅ |
+| **Contrato de la API** | OpenAPI 3 + `openspec/verificar.py` | 3.0 | Contrato HTTP y un verificador que lo compara con los controladores: método, ruta y nombre de cada parámetro | ✅ |
 | **Tests** | JUnit 5 · AssertJ · Mockito · Spring Modulith test | Las que gestiona Spring Boot | Dominio, casos de uso y arquitectura (39 tests) | ✅ |
 | | Testcontainers · JaCoCo | — | Integración con PostgreSQL + pgvector real y cobertura | ⏳ |
 | | Vitest + Testing Library | — | Componentes del frontend | ⏳ |
