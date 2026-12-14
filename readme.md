@@ -1451,11 +1451,11 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | POST | `/api/equipos` | Crear un equipo con su rubro (`{ "nombre": "...", "rubro": "INDUSTRIA_AGRO" }`) | HU-02 |
 | POST | `/api/equipos/{equipoId}/invitaciones` | Generar un código de invitación | HU-02 |
 | POST | `/api/invitaciones/{codigo}/aceptar` | Unirse a un equipo con un código | HU-03 |
-| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-04 |
+| GET | `/api/equipos/{equipoId}/informes?estado=&tipo=` | Listar los A3 del equipo | HU-19 |
 | **POST** | **`/api/equipos/{equipoId}/informes`** | **Crear un A3 de Mejora o de No conformidad (desde cero o desde plantilla)** | **HU-04, HU-17** |
 | GET | `/api/plantillas?rubro=` | Listar las plantillas de ejemplo (las del rubro primero) | HU-04 |
 | GET | `/api/informes/{id}` | Obtener un A3 completo | HU-05 |
-| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-10 |
+| GET | `/api/informes/{id}/historial` | Historial de cambios de estado (quién, cuándo, de qué estado a cuál) | HU-21 |
 | PATCH | `/api/informes/{id}` | Actualizar secciones de texto (guardado automático) | HU-05 |
 | PUT | `/api/informes/{id}/metricas` | Reemplazar las métricas | HU-06 |
 | PUT | `/api/informes/{id}/cadenas-porques` | Reemplazar las cadenas de porqués | HU-07 |
@@ -1463,7 +1463,7 @@ Las reglas del método devuelven **todos** los faltantes juntos, no solo el prim
 | PUT | `/api/informes/{id}/causas-raiz` | Marcar qué porqués o causas son raíz | HU-07, HU-08 |
 | PUT | `/api/informes/{id}/contramedidas` | Reemplazar contramedidas, sus vínculos y el plan | HU-09 |
 | PATCH | `/api/informes/{id}/acciones/{accionId}` | Cambiar el estado de una acción del plan | HU-09 |
-| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-11 |
+| PUT | `/api/informes/{id}/facilitador` | Asignar facilitador | HU-20 |
 | PUT | `/api/informes/{id}/no-conformidad` | Actualizar origen, norma, requisito y corrección inmediata (solo No conformidad) | HU-17 |
 | PUT | `/api/informes/{id}/verificacion-eficacia` | Registrar la verificación de eficacia (solo No conformidad, en Seguimiento) | HU-18 |
 | **POST** | **`/api/informes/{id}/transiciones`** | **Avanzar al siguiente estado PDCA** | **HU-10, HU-11** |
@@ -2269,24 +2269,24 @@ Un ticket está terminado cuando:
 | RA3-T-01 | Infra | Monorepo, esqueleto Spring Boot y Vite, Docker Compose con pgvector, `CLAUDE.md` | — | P1 | 3 | It1 | — |
 | RA3-T-02 | Infra | Pipeline de CI: build, tests, gates de cobertura JaCoCo, gitleaks | — | P1 | 3 | It1 | T-01 |
 | RA3-T-03 | Infra | Dockerfile multi-etapa y primer despliegue del esqueleto | — | P1 | 3 | It2 | T-02 |
-| **RA3-T-04** ⭐ | BD | **Migración V1: esquema de identidad e informes (con rubro, tipo, No conformidad e historial)** | HU-01 a HU-11, HU-17, HU-18 | P1 | 3 | It1 | T-01 |
+| **RA3-T-04** ⭐ | BD | **Migración V1: esquema de identidad e informes (con rubro, tipo, No conformidad e historial)** | HU-01 a HU-11, HU-17 a HU-21 | P1 | 3 | It1 | T-01 |
 | RA3-T-05 | BD | Migraciones V2 (coach) y V3 (embeddings) | HU-12, HU-16 | P2 | 1 | It2 | T-04 |
 | RA3-T-06 | BD | Datos del perfil `demo`: usuarios, 3 equipos (uno por rubro) y 6 plantillas | HU-04, HU-14 | P1 | 3 | It3 | T-04, T-29 |
 | RA3-T-07 | Backend | Login con JWT, BCrypt y rate limiting | HU-01 | P1 | 4 | It1 | T-04 |
 | RA3-T-08 | Backend | Equipos (con rubro) e invitaciones por código | HU-02, HU-03 | P1 | 3 | It1 | T-07 |
 | RA3-T-09 | Backend | Dominio `InformeA3`: tipo, secciones, métricas, causas, contramedidas y plan (TDD) | HU-05 a HU-09 | P1 | 5 | It1 | T-01 |
-| **RA3-T-10** ⭐ | Backend | **Transiciones PDCA con reglas, historial de estados y endpoints (TDD)** | HU-10, HU-11 | P1 | 5 | It2 | T-09 |
-| RA3-T-11 | Backend | Endpoints de las partes del A3, autorización por equipo y tests de integración | HU-04 a HU-09 | P1 | 5 | It2 | T-09 |
+| **RA3-T-10** ⭐ | Backend | **Transiciones PDCA con reglas, historial de estados y endpoints (TDD)** | HU-10, HU-11, HU-21 | P1 | 5 | It2 | T-09 |
+| RA3-T-11 | Backend | Endpoints de las partes del A3, autorización por equipo y tests de integración | HU-04 a HU-09, HU-19, HU-20 | P1 | 5 | It2 | T-09 |
 | RA3-T-12 | Backend | Test de arquitectura con Spring Modulith | — | P1 | 1 | It1 | T-01 |
 | RA3-T-13 | IA | Puerto `ProveedorLlm`, adaptador simulado y adaptador Spring AI | HU-12, HU-14 | P2 | 3 | It3 | T-09 |
 | **RA3-T-14** ⭐ | IA | **Caso de uso `RevisarSeccion`: prompt con contexto de rubro, enmascarado, validación, caché y límites** | HU-12 | P2 | 6 | It3 | T-05, T-13, T-29 |
 | RA3-T-15 | IA | Prompts v1 de las 3 secciones y set de evaluación del coach | HU-12 | P2 | 4 | It5 | T-14 |
 | RA3-T-16 | Backend | Aceptar y descartar observaciones | HU-13 | P2 | 1 | It3 | T-14 |
 | RA3-T-17 | Frontend | Login, mis equipos (con selector de rubro) y unirse con código | HU-01 a HU-03 | P1 | 4 | It2 | T-08, T-29 |
-| RA3-T-18 | Frontend | Listado de A3 (filtros por estado y tipo) y creación desde cero o plantilla | HU-04 | P1 | 3 | It2 | T-11 |
+| RA3-T-18 | Frontend | Listado de A3 (filtros por estado y tipo) y creación desde cero o plantilla | HU-04, HU-19 | P1 | 3 | It2 | T-11 |
 | RA3-T-19 | Frontend | Editor por secciones con guardado automático y métricas | HU-05, HU-06 | P1 | 6 | It3 | T-11 |
 | RA3-T-20 | Frontend | 5 porqués, Ishikawa con las categorías del rubro, contramedidas y plan | HU-07 a HU-09 | P1 | 6 | It3 | T-19, T-29 |
-| RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11 | P1 | 2 | It4 | T-10, T-19 |
+| RA3-T-21 | Frontend | Indicador de estado, avance con lista de faltantes e historial | HU-10, HU-11, HU-21 | P1 | 2 | It4 | T-10, T-19 |
 | **RA3-T-22** ⭐ | Frontend | **Panel del coach** | HU-12, HU-13 | P2 | 3 | It4 | T-14, T-19 |
 | RA3-T-23 | Frontend | Vista de impresión en una hoja | HU-15 | P2 | 2 | Si sobra tiempo | T-20 |
 | RA3-T-24 | QA | Tests E2E con Playwright (flujo de la autora y flujo del facilitador sobre una No conformidad) | HU-10 a HU-13, HU-17, HU-18 | P1 | 3 | It6 | T-22, T-30 |
@@ -2307,7 +2307,7 @@ Un ticket está terminado cuando:
 | Campo | Valor |
 |---|---|
 | **Tipo** | Base de datos |
-| **Historias** | HU-01 a HU-11, HU-17, HU-18 |
+| **Historias** | HU-01 a HU-11, HU-17 a HU-21 |
 | **Prioridad / Estimación** | P1 · 3 h |
 | **Iteración** | It1 |
 | **Depende de** | RA3-T-01 |
@@ -2343,7 +2343,7 @@ Un ticket está terminado cuando:
 | Campo | Valor |
 |---|---|
 | **Tipo** | Backend (dominio + aplicación + web) |
-| **Historias** | HU-10, HU-11 (y las reglas de HU-17 y HU-18) |
+| **Historias** | HU-10, HU-11, HU-21 (y las reglas de HU-17 y HU-18) |
 | **Prioridad / Estimación** | P1 · 5 h |
 | **Iteración** | It2 |
 | **Depende de** | RA3-T-09 |
