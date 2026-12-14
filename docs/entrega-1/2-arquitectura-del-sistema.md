@@ -38,6 +38,8 @@ flowchart TB
     api -.->|Mismo puerto| sim
 ```
 
+> **Estado en el código (13 de diciembre de 2026):** el backend corre con adaptadores **en memoria** y con el **simulador** de LLM. PostgreSQL con pgvector (JPA y Flyway) y el proveedor real vía Spring AI llegan en la entrega 2: el diagrama muestra la arquitectura objetivo, y los puertos ya están en su lugar para enchufarlos.
+
 ### Estilo arquitectónico
 
 RaízA3 es un **monolito modular** organizado según **Clean Architecture (hexagonal)** y **Domain-Driven Design**:
@@ -153,11 +155,11 @@ sequenceDiagram
     C->>R: revisar(informeId, seccion, usuario)
     R->>I: ¿el usuario es miembro? + contenido de la sección
     I-->>R: contenido
-    R->>R: ¿superó el límite de uso? (si sí: 429)
     R->>DB: ¿existe revisión con el mismo hash de contenido?
     alt La sección no cambió
-        DB-->>R: revisión anterior
+        DB-->>R: revisión anterior (no consume cupo)
     else Contenido nuevo
+        R->>R: ¿superó el cupo de uso? (si sí: 429)
         R->>R: Enmascara datos personales y arma el prompt<br/>(plantilla versionada, contenido delimitado como DATOS)
         R->>L: completar(prompt)
         L-->>R: JSON

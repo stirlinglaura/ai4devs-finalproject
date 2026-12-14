@@ -126,8 +126,9 @@ Spring ni JPA) → `aplicacion` (casos de uso + **puertos** + DTOs) → `infraes
 - **El LLM va detrás del puerto propio `ProveedorLlm`** (ADR-003), hoy con
   `ProveedorLlmSimulado`. El modo demo sin API key no se recorta: garantiza la demo y los
   tests sin red ni costo.
-- **Pipeline del coach** (`RevisarSeccion`): límite de uso (`LimitadorUso` →
-  `LimiteDeUsoExcedido`) → plantilla vigente de la sección (`resources/prompts/<seccion>.vN.st`,
+- **Pipeline del coach** (`RevisarSeccion`): caché por hash del contenido (si la sección no
+  cambió, devuelve la revisión anterior **sin consumir cupo**) → cupo diario por equipo
+  (`LimitadorUso` → `LimiteDeUsoExcedido`) → plantilla vigente de la sección (`resources/prompts/<seccion>.vN.st`,
   versionada como archivo, ADR-006: cambiar un prompt es crear `v2`, no editar `v1`, porque las
   revisiones guardadas registran qué versión usaron) → **enmascarar
   datos personales** (`coach/infraestructura/privacidad/EnmascaradorDatosPersonales`, regex:

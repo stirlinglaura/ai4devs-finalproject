@@ -507,71 +507,85 @@ flowchart LR
 
 ### 1.4. Instrucciones de instalación
 
-> Estas instrucciones describen la instalación prevista. Se validarán contra el código en la entrega 2 (21 de enero de 2027).
+> Verificadas contra el código el 13 de diciembre de 2026. Lo que todavía no existe está marcado con ⏳ y la entrega en la que llega.
 
 #### Requisitos
 
-| Herramienta | Versión |
-|---|---|
-| Java (JDK) | 21 |
-| Node.js | 20 o superior |
-| Docker y Docker Compose | Versión reciente |
-| Git | Cualquier versión reciente |
+| Herramienta | Versión | Para qué |
+|---|---|---|
+| Java (JDK) | 21 | Backend |
+| Maven | 3.9 o superior | Backend. El repositorio no trae wrapper (`mvnw`): se usa el `mvn` instalado |
+| Node.js | 20 o superior | Frontend |
+| Python + PyYAML | 3.x | Solo para `openspec/verificar.py` |
+| Docker y Docker Compose | Versión reciente | ⏳ Entrega 2: PostgreSQL con pgvector. El perfil `demo` no lo necesita |
 
 #### Pasos
 
+El perfil `demo` arranca **sin base de datos y sin API key**: los datos viven en memoria y el coach usa el proveedor simulado (ADR-003).
+
 ```bash
 # 1. Clonar el repositorio
-git clone <url-del-repositorio> raiza3
+git clone https://github.com/stirlinglaura/ai4devs-finalproject.git raiza3
 cd raiza3
 
-# 2. Crear el archivo de variables de entorno a partir del ejemplo
-cp .env.example .env
-
-# 3. Levantar PostgreSQL con pgvector
-docker compose up -d db
-
-# 4. Levantar el backend en modo demo (IA simulada, sin API key)
+# 2. Levantar el backend en modo demo (http://localhost:8080)
 cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+mvn spring-boot:run "-Dspring-boot.run.profiles=demo"
 
-# 5. En otra terminal, levantar el frontend
+# 3. En otra terminal, desde la raíz del repositorio: levantar el frontend (http://localhost:5173)
 cd frontend
-npm ci
+npm install
 npm run dev
 ```
 
-La aplicación queda disponible en `http://localhost:5173` y la API en `http://localhost:8080`. Las migraciones de Flyway crean el esquema y el perfil `demo` carga los usuarios y las seis plantillas de ejemplo.
+En PowerShell, las comillas de `"-Dspring-boot.run.profiles=demo"` son necesarias: sin ellas, el argumento se parte en el primer punto. Si el backend corre en otro puerto, definir `RAIZA3_API` antes de `npm run dev` (por ejemplo, `RAIZA3_API=http://localhost:8081`).
 
-#### Usuarios de prueba (perfil `demo`)
+⏳ **Entrega 2:** `cp .env.example .env` y `docker compose up -d` para levantar PostgreSQL con pgvector, cuando el backend pase de los adaptadores en memoria a JPA y Flyway (T-01, T-04).
 
-| Usuario | Contraseña | Rol en los A3 de ejemplo |
+#### Datos del perfil `demo`
+
+Se cargan al arrancar y **se pierden al reiniciar**, porque viven en memoria. La contraseña de las tres cuentas es `raiza3demo`.
+
+| Usuario | Nombre | Equipos |
 |---|---|---|
-| `autora@raiza3.demo` | `demo1234` | Autora (miembro de los equipos de los 3 rubros) |
-| `facilitador@raiza3.demo` | `demo1234` | Facilitador y responsable de calidad |
+| `ana@raiza3.demo` | Ana Pereira | Administradora de *Planta de envasado* · miembro de *Equipo de plataforma* |
+| `bruno@raiza3.demo` | Bruno Silva | Administrador de *Equipo de plataforma* · miembro de *Planta de envasado* |
+| `carla@raiza3.demo` | Carla Méndez | Miembro de *Planta de envasado* |
+
+| Equipo | Rubro | A3 de ejemplo |
+|---|---|---|
+| Planta de envasado | Industria y agro | "Paradas de la línea 3 por atascos" (Mejora, recién empezado, autora Ana) · "Scrap en la línea de envasado" (Mejora, autora Ana) · "Desvío en el control de peso del lote 4471" (No conformidad, autor Bruno) |
+| Equipo de plataforma | Software | — |
+
+Autor y facilitador son personas distintas porque nadie facilita su propio A3: para probar el cierre, entrar con la cuenta de Bruno sobre un A3 de Ana.
+
+⏳ **Entrega 2:** las seis plantillas de ejemplo por rubro, descritas en `backend/src/main/resources/seed/README.md`.
 
 #### Variables de entorno
 
-| Variable | Descripción | Obligatoria |
+| Variable | Descripción | Estado |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Conexión a PostgreSQL | Sí |
-| `JWT_SECRET` | Clave para firmar los tokens | Sí |
-| `LLM_PROVIDER` | `simulado` o `real` | No (por defecto `simulado`) |
-| `LLM_API_KEY` | API key del proveedor de IA | Solo si `LLM_PROVIDER=real` |
-| `LLM_PRESUPUESTO_MENSUAL_USD` | Tope de gasto mensual en IA | No (por defecto 15) |
+| `RAIZA3_JWT_SECRETO` | Clave para firmar los tokens. Tiene un valor por defecto que **solo sirve para desarrollo local**; en producción es obligatoria | ✅ La lee `application.yml` |
+| `RAIZA3_API` | URL del backend para el proxy de Vite. Por defecto, `http://localhost:8080` | ✅ La lee `frontend/vite.config.ts` |
+| `RAIZA3_DB_URL`, `RAIZA3_DB_USER`, `RAIZA3_DB_PASSWORD` | Conexión a PostgreSQL | ⏳ Entrega 2: ya están nombradas en el bloque comentado de `application.yml` |
+| API key y presupuesto del proveedor de IA | Para el coach real | ⏳ Entrega 2: los nombres se fijan con el adaptador de Spring AI |
 
-#### Ejecutar los tests
+#### Ejecutar los tests y las verificaciones
 
 ```bash
-# Backend: unitarios, arquitectura e integración (Testcontainers necesita Docker)
-cd backend && ./mvnw verify
+# Backend: 39 tests de dominio, casos de uso, arquitectura (Spring Modulith) y arranque. Sin red ni base de datos
+cd backend
+mvn test
 
-# Frontend: componentes
-cd frontend && npm test
+# Frontend: chequeo de tipos (todavía no hay tests de frontend)
+cd frontend
+npm run typecheck
 
-# E2E: levanta la aplicación en modo demo y ejecuta Playwright
-cd e2e && npx playwright test
+# Contrato de la API: valida openapi.yaml y lo compara con las rutas de los controladores
+python openspec/verificar.py
 ```
+
+⏳ **Entrega 2:** tests de integración con Testcontainers (T-04) y de componentes con Vitest. ⏳ **Entrega final:** E2E con Playwright (T-24).
 
 ---
 
@@ -614,6 +628,8 @@ flowchart TB
     api -->|Puerto ProveedorLlm| llm
     api -.->|Mismo puerto| sim
 ```
+
+> **Estado en el código (13 de diciembre de 2026):** el backend corre con adaptadores **en memoria** y con el **simulador** de LLM. PostgreSQL con pgvector (JPA y Flyway) y el proveedor real vía Spring AI llegan en la entrega 2: el diagrama muestra la arquitectura objetivo, y los puertos ya están en su lugar para enchufarlos.
 
 #### Estilo arquitectónico
 
@@ -730,11 +746,11 @@ sequenceDiagram
     C->>R: revisar(informeId, seccion, usuario)
     R->>I: ¿el usuario es miembro? + contenido de la sección
     I-->>R: contenido
-    R->>R: ¿superó el límite de uso? (si sí: 429)
     R->>DB: ¿existe revisión con el mismo hash de contenido?
     alt La sección no cambió
-        DB-->>R: revisión anterior
+        DB-->>R: revisión anterior (no consume cupo)
     else Contenido nuevo
+        R->>R: ¿superó el cupo de uso? (si sí: 429)
         R->>R: Enmascara datos personales y arma el prompt<br/>(plantilla versionada, contenido delimitado como DATOS)
         R->>L: completar(prompt)
         L-->>R: JSON
